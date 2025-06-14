@@ -67,6 +67,9 @@ class AblationStudyExperiment:
         # Create circuit based on name
         try:
             circuit = CryptographicCircuit(circuit_name)
+            # If the framework returns an object without a valid QuantumCircuit, fall back to mock
+            if not hasattr(circuit, 'circuit') or circuit.circuit is None:
+                raise ValueError("Framework returned empty circuit")
             # Count T-gates in original circuit
             original_t_count = self._count_t_gates(circuit.circuit)
         except Exception as e:
