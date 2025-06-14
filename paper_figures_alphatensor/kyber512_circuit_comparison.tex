@@ -1,0 +1,132 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz}
+\usepackage{amsmath}
+\usepackage{xcolor}
+
+\begin{document}
+
+% Define colors
+\definecolor{tgatecolor}{RGB}{255,100,100}
+\definecolor{cliffordcolor}{RGB}{100,150,255}
+\definecolor{optimizedcolor}{RGB}{255,200,100}
+\definecolor{challengecolor}{RGB}{255,165,0}
+
+\begin{tikzpicture}[scale=1.0]
+
+% Title
+\node at (8,8) {\Large \textbf{Kyber-512 Post-Quantum Cryptography Circuit}};
+
+% Original circuit section
+\node[anchor=west] at (0,6.5) {\textbf{Original Circuit}};
+\node[anchor=west] at (0,6) {T-count: 256, Time: 436.19s};
+
+% Draw quantum wires for original
+\foreach \y in {5,4.5,4,3.5,3} {
+    \draw[thick] (0,\y) -- (10,\y);
+}
+
+% Labels for original
+\node[anchor=east] at (-0.2,5) {$s_0$};
+\node[anchor=east] at (-0.2,4.5) {$s_1$};
+\node[anchor=east] at (-0.2,4) {$e_0$};
+\node[anchor=east] at (-0.2,3.5) {$e_1$};
+\node[anchor=east] at (-0.2,3) {$a_0$};
+
+% Complex pattern showing optimization difficulty
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (1,5) {T};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (3,5) {T};
+\node[rectangle, fill=cliffordcolor, minimum size=0.4cm] at (4,5) {H};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (5,5) {T};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (7,5) {T};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (8,5) {T};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (9,5) {T};
+
+\node[rectangle, fill=cliffordcolor, minimum size=0.4cm] at (1,4.5) {X};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (3,4.5) {T};
+\node[rectangle, fill=cliffordcolor, minimum size=0.4cm] at (4,4.5) {Z};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (5,4.5) {T};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (7,4.5) {T};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (8,4.5) {T};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (9,4.5) {T};
+
+% CNOT showing entanglement complexity
+\draw[thick] (2,5) -- (2,4.5);
+\fill (2,5) circle (0.1);
+\draw (2,4.5) circle (0.15);
+
+\draw[thick] (6,5) -- (6,4.5);
+\fill (6,5) circle (0.1);
+\draw (6,4.5) circle (0.15);
+
+% Attempted optimization section
+\node[anchor=west] at (0,1.8) {\textbf{GRPO Optimization Attempt}};
+\node[anchor=west] at (0,1.3) {T-count: 256 (0\% reduction), Security: Verified};
+
+% Draw quantum wires for "optimized" (same as original)
+\foreach \y in {0.3,-0.2,-0.7,-1.2,-1.7} {
+    \draw[thick] (0,\y) -- (10,\y);
+}
+
+% Labels for attempted optimization
+\node[anchor=east] at (-0.2,0.3) {$s_0$};
+\node[anchor=east] at (-0.2,-0.2) {$s_1$};
+\node[anchor=east] at (-0.2,-0.7) {$e_0$};
+\node[anchor=east] at (-0.2,-1.2) {$e_1$};
+\node[anchor=east] at (-0.2,-1.7) {$a_0$};
+
+% Same complex pattern (no improvement)
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (1,0.3) {T};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (3,0.3) {T};
+\node[rectangle, fill=cliffordcolor, minimum size=0.4cm] at (4,0.3) {H};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (5,0.3) {T};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (7,0.3) {T};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (8,0.3) {T};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (9,0.3) {T};
+
+\node[rectangle, fill=cliffordcolor, minimum size=0.4cm] at (1,-0.2) {X};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (3,-0.2) {T};
+\node[rectangle, fill=cliffordcolor, minimum size=0.4cm] at (4,-0.2) {Z};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (5,-0.2) {T};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (7,-0.2) {T};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (8,-0.2) {T};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (9,-0.2) {T};
+
+% CNOT patterns (same complexity)
+\draw[thick] (2,0.3) -- (2,-0.2);
+\fill (2,0.3) circle (0.1);
+\draw (2,-0.2) circle (0.15);
+
+\draw[thick] (6,0.3) -- (6,-0.2);
+\fill (6,0.3) circle (0.1);
+\draw (6,-0.2) circle (0.15);
+
+% Challenge indicator
+\draw[->, thick, orange] (5,2.6) -- (5,2.1);
+\node at (5,2.35) {\textcolor{orange}{\textbf{No reduction achieved}}};
+
+% Legend
+\node[anchor=west] at (11,6) {\textbf{Legend:}};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (11,5.2) {};
+\node[anchor=west] at (11.6,5.2) {T-gate (Expensive)};
+\node[rectangle, fill=cliffordcolor, minimum size=0.4cm] at (11,4.6) {};
+\node[anchor=west] at (11.6,4.6) {Clifford gate (Cheap)};
+
+% Challenge metrics box
+\draw[thick, orange] (11,3.5) rectangle (15,0.5);
+\node[anchor=west] at (11.2,3.2) {\textbf{Challenge Analysis:}};
+\node[anchor=west] at (11.2,2.9) {Reduction: 0\%};
+\node[anchor=west] at (11.2,2.6) {Time: 7.27 min};
+\node[anchor=west] at (11.2,2.3) {Security: Verified};
+\node[anchor=west] at (11.2,2.0) {\textcolor{orange}{\textbf{Hard Case}}};
+\node[anchor=west] at (11.2,1.7) {Method: GRPO};
+\node[anchor=west] at (11.2,1.4) {Complex Entanglement};
+\node[anchor=west] at (11.2,1.1) {Post-Quantum Resistant};
+\node[anchor=west] at (11.2,0.8) {Future Work Needed};
+
+% Challenge indicator
+\node[rectangle, fill=orange, minimum size=0.8cm] at (13,0.1) {};
+\node at (13,0.1) {\textcolor{white}{\textbf{!}}};
+
+\end{tikzpicture}
+
+\end{document} 

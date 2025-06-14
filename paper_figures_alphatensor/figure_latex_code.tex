@@ -1,0 +1,42 @@
+% LaTeX code for including AlphaSecure-Quantum figures
+% Add this to your paper where you want the figures to appear
+
+% Figure 1: Main Results
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{paper_figures_alphatensor/main_results_alphatensor_style.pdf}
+\caption{AlphaSecure-Quantum optimization results. (a) T-gate count comparison between original and optimized circuits across cryptographic primitives. (b) T-count reduction percentages achieved, with the 30\% target threshold indicated. (c) Comparison of average reduction rates across different optimization methods.}
+\label{fig:main_results}
+\end{figure}
+
+% Figure 2: Optimization Process
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{paper_figures_alphatensor/optimization_process_alphatensor_style.pdf}
+\caption{AlphaSecure-Quantum optimization pipeline. The process transforms cryptographic circuits through tensor decomposition, applies reinforcement learning for optimization, and verifies security properties.}
+\label{fig:optimization_process}
+\end{figure}
+
+% Figure 3: Learning Curves
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{paper_figures_alphatensor/learning_curves_alphatensor_style.pdf}
+\caption{Training dynamics of AlphaSecure-Quantum. (a) Policy network loss convergence. (b) Value network loss convergence. (c) Average reward evolution during training. (d) T-count reduction percentage improvement over training episodes.}
+\label{fig:learning_curves}
+\end{figure}
+
+% Figure 4: Security Analysis
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{paper_figures_alphatensor/security_analysis_alphatensor_style.pdf}
+\caption{Security analysis of optimized circuits. (a) Preservation of cryptographic properties across different primitives. (b) Relationship between T-count reduction and security preservation, demonstrating that all optimized circuits maintain their security guarantees.}
+\label{fig:security_analysis}
+\end{figure}
+
+% Figure 5: Scalability Analysis
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{paper_figures_alphatensor/scalability_alphatensor_style.pdf}
+\caption{Scalability analysis of AlphaSecure-Quantum. (a) Computational time scaling with circuit size, showing near-polynomial growth. (b) T-count reduction quality maintained across different circuit sizes.}
+\label{fig:scalability}
+\end{figure}

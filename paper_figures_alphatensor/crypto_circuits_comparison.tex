@@ -1,0 +1,142 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{quantikz}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{subcaption}
+\usepackage{tikz}
+
+\begin{document}
+
+% Define colors for different components
+\definecolor{tgatecolor}{RGB}{255,100,100}
+\definecolor{cliffordcolor}{RGB}{100,150,255}
+\definecolor{ancillacolor}{RGB}{150,255,150}
+\definecolor{optimizedcolor}{RGB}{255,200,100}
+
+% AES256 Circuit Comparison
+\begin{tikzpicture}
+\node at (0,8) {\Large \textbf{AES-256 Circuit Optimization Comparison}};
+
+% Original AES circuit (simplified representation)
+\node at (-6,6.5) {\textbf{Original Circuit (T-count: 1568)}};
+\begin{scope}[shift={(-8,5)}]
+\begin{quantikz}[column sep=0.4cm, row sep=0.4cm]
+\lstick{$k_0$} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{H} & \gate[style={fill=tgatecolor}]{T} & \ctrl{} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{X} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\lstick{$k_1$} & \gate[style={fill=cliffordcolor}]{X} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{H} & \targ{} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{Z} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\lstick{$p_0$} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{Z} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{X} & \gate[style={fill=tgatecolor}]{T} & \ctrl{} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\lstick{$p_1$} & \gate[style={fill=cliffordcolor}]{H} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{X} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{Z} & \targ{} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\end{quantikz}
+\end{scope}
+
+% Optimized AES circuit
+\node at (6,6.5) {\textbf{Optimized Circuit (T-count: 1372, -12.5\%)}};
+\begin{scope}[shift={(4,5)}]
+\begin{quantikz}[column sep=0.4cm, row sep=0.4cm]
+\lstick{$k_0$} & \gate[style={fill=optimizedcolor}]{$T^*$} & \gate[style={fill=cliffordcolor}]{H} & \ctrl{} & \gate[style={fill=optimizedcolor}]{$T^*$} & \gate[style={fill=cliffordcolor}]{X} & \qw \\
+\lstick{$k_1$} & \gate[style={fill=cliffordcolor}]{X} & \gate[style={fill=optimizedcolor}]{$T^*$} & \targ{} & \gate[style={fill=cliffordcolor}]{Z} & \gate[style={fill=optimizedcolor}]{$T^*$} & \qw \\
+\lstick{$p_0$} & \gate[style={fill=optimizedcolor}]{$T^*$} & \gate[style={fill=cliffordcolor}]{Z} & \gate[style={fill=cliffordcolor}]{X} & \ctrl{} & \gate[style={fill=optimizedcolor}]{$T^*$} & \qw \\
+\lstick{$p_1$} & \gate[style={fill=cliffordcolor}]{H} & \gate[style={fill=optimizedcolor}]{$T^*$} & \gate[style={fill=cliffordcolor}]{Z} & \targ{} & \gate[style={fill=optimizedcolor}]{$T^*$} & \qw \\
+\end{quantikz}
+\end{scope}
+\end{tikzpicture}
+
+\vspace{1.5cm}
+
+% BGV Homomorphic Encryption
+\begin{tikzpicture}
+\node at (0,6) {\Large \textbf{BGV-512 Homomorphic Encryption Circuit Optimization}};
+
+% Original BGV circuit
+\node at (-6,4.5) {\textbf{Original Circuit (T-count: 64)}};
+\begin{scope}[shift={(-8,3)}]
+\begin{quantikz}[column sep=0.5cm, row sep=0.4cm]
+\lstick{$c_0$} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\lstick{$c_1$} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\lstick{$r_0$} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\lstick{$r_1$} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\end{quantikz}
+\end{scope}
+
+% Optimized BGV circuit
+\node at (6,4.5) {\textbf{Optimized Circuit (T-count: 32, -50\%)}};
+\begin{scope}[shift={(4,3)}]
+\begin{quantikz}[column sep=0.5cm, row sep=0.4cm]
+\lstick{$c_0$} & \gate[style={fill=optimizedcolor}]{$T^*$} & \gate[style={fill=optimizedcolor}]{$T^*$} & \qw \\
+\lstick{$c_1$} & \gate[style={fill=optimizedcolor}]{$T^*$} & \gate[style={fill=optimizedcolor}]{$T^*$} & \qw \\
+\lstick{$r_0$} & \gate[style={fill=optimizedcolor}]{$T^*$} & \gate[style={fill=optimizedcolor}]{$T^*$} & \qw \\
+\lstick{$r_1$} & \gate[style={fill=optimizedcolor}]{$T^*$} & \gate[style={fill=optimizedcolor}]{$T^*$} & \qw \\
+\end{quantikz}
+\end{scope}
+\end{tikzpicture}
+
+\vspace{1.5cm}
+
+% Kyber-512 Post-Quantum Cryptography
+\begin{tikzpicture}
+\node at (0,6) {\Large \textbf{Kyber-512 Post-Quantum Cryptography Circuit}};
+
+% Original Kyber circuit
+\node at (-6,4.5) {\textbf{Original Circuit (T-count: 256)}};
+\begin{scope}[shift={(-9,3)}]
+\begin{quantikz}[column sep=0.3cm, row sep=0.3cm]
+\lstick{$s_0$} & \gate[style={fill=tgatecolor}]{T} & \ctrl{} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{H} & \gate[style={fill=tgatecolor}]{T} & \ctrl{} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\lstick{$s_1$} & \gate[style={fill=cliffordcolor}]{X} & \targ{} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{Z} & \gate[style={fill=tgatecolor}]{T} & \targ{} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\lstick{$e_0$} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{H} & \gate[style={fill=tgatecolor}]{T} & \ctrl{} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{X} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\lstick{$e_1$} & \gate[style={fill=cliffordcolor}]{Z} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{X} & \targ{} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{H} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\lstick{$a_0$} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{Z} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{X} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{Z} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\end{quantikz}
+\end{scope}
+
+% Kyber optimization challenge
+\node at (6,4.5) {\textbf{Optimization Challenge (T-count: 256, 0\% reduction)}};
+\begin{scope}[shift={(3,3)}]
+\begin{quantikz}[column sep=0.3cm, row sep=0.3cm]
+\lstick{$s_0$} & \gate[style={fill=tgatecolor}]{T} & \ctrl{} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{H} & \gate[style={fill=tgatecolor}]{T} & \ctrl{} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\lstick{$s_1$} & \gate[style={fill=cliffordcolor}]{X} & \targ{} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{Z} & \gate[style={fill=tgatecolor}]{T} & \targ{} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\lstick{$e_0$} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{H} & \gate[style={fill=tgatecolor}]{T} & \ctrl{} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{X} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\lstick{$e_1$} & \gate[style={fill=cliffordcolor}]{Z} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{X} & \targ{} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{H} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\lstick{$a_0$} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{Z} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{X} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{Z} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\end{quantikz}
+\end{scope}
+\end{tikzpicture}
+
+\vspace{1.5cm}
+
+% CKKS Homomorphic Encryption
+\begin{tikzpicture}
+\node at (0,4) {\Large \textbf{CKKS-256 Homomorphic Encryption Circuit}};
+
+% Original and optimized (same) CKKS circuit
+\node at (-6,2.5) {\textbf{Original Circuit (T-count: 38)}};
+\node at (6,2.5) {\textbf{Optimization Result (T-count: 38, 0\% reduction)}};
+
+\begin{scope}[shift={(-8,1)}]
+\begin{quantikz}[column sep=0.4cm, row sep=0.4cm]
+\lstick{$x_0$} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{H} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\lstick{$x_1$} & \gate[style={fill=cliffordcolor}]{X} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{Z} & \qw \\
+\lstick{$y_0$} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{Z} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\end{quantikz}
+\end{scope}
+
+\begin{scope}[shift={(4,1)}]
+\begin{quantikz}[column sep=0.4cm, row sep=0.4cm]
+\lstick{$x_0$} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{H} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\lstick{$x_1$} & \gate[style={fill=cliffordcolor}]{X} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{Z} & \qw \\
+\lstick{$y_0$} & \gate[style={fill=tgatecolor}]{T} & \gate[style={fill=cliffordcolor}]{Z} & \gate[style={fill=tgatecolor}]{T} & \qw \\
+\end{quantikz}
+\end{scope}
+\end{tikzpicture}
+
+% Legend
+\vspace{2cm}
+\begin{tikzpicture}
+\node at (0,1) {\Large \textbf{Legend}};
+\node[rectangle, fill=tgatecolor, minimum width=0.8cm, minimum height=0.4cm] at (-4,0) {};
+\node at (-2.5,0) {T-gate (Expensive)};
+\node[rectangle, fill=optimizedcolor, minimum width=0.8cm, minimum height=0.4cm] at (-0.5,0) {};
+\node at (1.2,0) {Optimized T-gate};
+\node[rectangle, fill=cliffordcolor, minimum width=0.8cm, minimum height=0.4cm] at (3,0) {};
+\node at (4.5,0) {Clifford gate (Cheap)};
+\end{tikzpicture}
+
+\end{document} 

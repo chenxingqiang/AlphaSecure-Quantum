@@ -1,0 +1,39 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{quantikz}
+\usepackage{amsmath}
+\usepackage{xcolor}
+
+\begin{document}
+
+% Define colors for better visualization
+\definecolor{gatecolor}{RGB}{100,150,200}
+\definecolor{measurecolor}{RGB}{200,100,100}
+
+\centering
+\begin{quantikz}[column sep=0.8cm, row sep=0.6cm]
+% Left side - Simple S gate
+\lstick{$|0\rangle$} & \gate{S} & \qw \\
+\end{quantikz}
+\quad = \quad
+\begin{quantikz}[column sep=0.6cm, row sep=0.5cm]
+% Right side - Complex equivalent circuit
+\lstick{$|CCZ\rangle$} & \gate[style={fill=gatecolor}]{$M_Y$} & \qw & \qw & \qw & \qw & \qw & \qw \\
+& \gate{Z} & \ctrl{} & \gate[style={fill=gatecolor}]{$M_Z$} & \ctrl{} & \qw & \qw & \qw \\
+& \qw & \ctrl{} & \gate[style={fill=gatecolor}]{$M_Z$} & \qw & \gate{Z} & \gate{$S^\dagger$} & \gate{Z} \\
+\lstick{$|0\rangle$} & \qw & \targ{} & \qw & \qw & \qw & \qw & \qw \\
+\lstick{$|0\rangle$} & \qw & \qw & \qw & \gate{X} & \gate{$S^\dagger$} & \targ{} & \gate{X} \\
+\end{quantikz}
+
+\vspace{1cm}
+
+% Alternative representation with measurement-based approach
+\begin{quantikz}[column sep=0.8cm, row sep=0.6cm]
+\lstick{$|+\rangle$} & \gate{S} & \meter{} & \cw \\
+\end{quantikz}
+\quad $\equiv$ \quad
+\begin{quantikz}[column sep=0.6cm, row sep=0.5cm]
+\lstick{$|+\rangle$} & \gate{H} & \ctrl{} & \gate{T} & \ctrl{} & \gate{$T^\dagger$} & \gate{H} & \meter{} & \cw \\
+\lstick{$|0\rangle$} & \qw & \targ{} & \gate{$T^\dagger$} & \targ{} & \gate{T} & \qw & \qw & \qw \\
+\end{quantikz}
+
+\end{document} 

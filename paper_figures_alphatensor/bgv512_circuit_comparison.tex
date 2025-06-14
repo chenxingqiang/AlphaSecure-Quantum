@@ -1,0 +1,90 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz}
+\usepackage{amsmath}
+\usepackage{xcolor}
+
+\begin{document}
+
+% Define colors
+\definecolor{tgatecolor}{RGB}{255,100,100}
+\definecolor{cliffordcolor}{RGB}{100,150,255}
+\definecolor{optimizedcolor}{RGB}{255,200,100}
+
+\begin{tikzpicture}[scale=1.0]
+
+% Title
+\node at (8,8) {\Large \textbf{BGV-512 Homomorphic Encryption Circuit Optimization}};
+
+% Original circuit section
+\node[anchor=west] at (0,6.5) {\textbf{Original Circuit}};
+\node[anchor=west] at (0,6) {T-count: 64, Time: 0.052s};
+
+% Draw quantum wires for original
+\foreach \y in {5,4.5,4,3.5} {
+    \draw[thick] (0,\y) -- (10,\y);
+}
+
+% Labels for original
+\node[anchor=east] at (-0.2,5) {$c_0$};
+\node[anchor=east] at (-0.2,4.5) {$c_1$};
+\node[anchor=east] at (-0.2,4) {$r_0$};
+\node[anchor=east] at (-0.2,3.5) {$r_1$};
+
+% Gates for original BGV (many T gates)
+\foreach \x in {1,2,3,4,5,6,7,8} {
+    \foreach \y in {5,4.5,4,3.5} {
+        \node[rectangle, fill=tgatecolor, minimum size=0.3cm] at (\x,\y) {T};
+    }
+}
+
+% Optimized circuit section
+\node[anchor=west] at (0,2) {\textbf{Optimized Circuit (Standard Method)}};
+\node[anchor=west] at (0,1.5) {T-count: 32 (-50\%), Security: Verified};
+
+% Draw quantum wires for optimized
+\foreach \y in {0.5,0,-0.5,-1} {
+    \draw[thick] (0,\y) -- (6,\y);
+}
+
+% Labels for optimized
+\node[anchor=east] at (-0.2,0.5) {$c_0$};
+\node[anchor=east] at (-0.2,0) {$c_1$};
+\node[anchor=east] at (-0.2,-0.5) {$r_0$};
+\node[anchor=east] at (-0.2,-1) {$r_1$};
+
+% Gates for optimized BGV (half the T gates)
+\foreach \x in {1,2,3,4} {
+    \foreach \y in {0.5,0,-0.5,-1} {
+        \node[rectangle, fill=optimizedcolor, minimum size=0.3cm] at (\x,\y) {$T^*$};
+    }
+}
+
+% Improvement arrow and text
+\draw[->, thick, green] (5,2.8) -- (5,2.2);
+\node at (5,2.6) {\textcolor{green}{\textbf{32 T-gates reduced}}};
+\node at (5,2.3) {\textcolor{green}{\textbf{50\% improvement!}}};
+
+% Legend
+\node[anchor=west] at (11,6) {\textbf{Legend:}};
+\node[rectangle, fill=tgatecolor, minimum size=0.4cm] at (11,5.2) {};
+\node[anchor=west] at (11.6,5.2) {T-gate (Expensive)};
+\node[rectangle, fill=optimizedcolor, minimum size=0.4cm] at (11,4.6) {};
+\node[anchor=west] at (11.6,4.6) {Optimized T-gate};
+
+% Performance metrics box
+\draw[thick, green] (11,3.5) rectangle (15,1);
+\node[anchor=west] at (11.2,3.2) {\textbf{Performance:}};
+\node[anchor=west] at (11.2,2.9) {Reduction: 50\%};
+\node[anchor=west] at (11.2,2.6) {Time: 0.052s};
+\node[anchor=west] at (11.2,2.3) {Security: Verified};
+\node[anchor=west] at (11.2,2.0) {\textcolor{green}{\textbf{Best Result!}}};
+\node[anchor=west] at (11.2,1.7) {Method: Standard};
+\node[anchor=west] at (11.2,1.4) {Very Fast Optimization};
+
+% Success indicator
+\node[circle, fill=green, minimum size=0.8cm] at (13,0.2) {};
+\node at (13,0.2) {\textcolor{white}{\textbf{OK}}};
+
+\end{tikzpicture}
+
+\end{document} 

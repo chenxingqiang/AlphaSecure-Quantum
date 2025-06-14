@@ -1,0 +1,938 @@
+% Regex to capitalize all words in the title field 
+% that are at least three letters long and aren't 'with' or 'that':
+% /(?<=^\s+title\s?=\s?\{.*(?:\s|-))([a-z])(?!ith)(?!hat)(?=[a-zA-Z]{3,})/\U$1/
+% If we want all lower-case letters in the title except for the first words, use:
+% /(?<=^\s+title\s?=\s?\{.+(?:\s|-))([A-Z])(?=[a-zA-Z]{3,})/\L$1/
+% these are not perfect, you might need to manually fix up 
+% entries than contain '{' or '}' characters
+
+%%%%%%%%%%%%%%%% QUANTUM COMPUTING %%%%%%%%%%%%%%%%
+
+@article{feynman1982simulating,
+  added-at = {2019-02-26T21:36:34.000+0100},
+  author = {Feynman, Richard P},
+  biburl = {https://www.bibsonomy.org/bibtex/213ff745d56ca88760b0e36f2b112e7a4/rspreeuw},
+  interhash = {e7b5cbbbe625b40aca61c24bdbee745d},
+  intrahash = {13ff745d56ca88760b0e36f2b112e7a4},
+  journal = {International journal of theoretical physics},
+  keywords = {imported},
+  number = {6/7},
+  pages = {467--488},
+  publisher = {World Scientific},
+  timestamp = {2019-02-26T21:36:34.000+0100},
+  title = {Simulating physics with computers},
+  volume = 21,
+  year = 1982
+}
+
+@misc{dalzell2023quantum,
+      title={Quantum algorithms: A survey of applications and end-to-end complexities}, 
+      author={Alexander M. Dalzell and Sam McArdle and Mario Berta and Przemyslaw Bienias and Chi-Fang Chen and András Gilyén and Connor T. Hann and Michael J. Kastoryano and Emil T. Khabiboulline and Aleksander Kubica and Grant Salton and Samson Wang and Fernando G. S. L. Brandão},
+      year={2023},
+      eprint={2310.03011},
+      archivePrefix={arXiv},
+      primaryClass={quant-ph}
+}
+
+@article{Shor_1997,
+   title={Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer},
+   volume={26},
+   ISSN={1095-7111},
+   DOI={10.1137/s0097539795293172},
+   number={5},
+   journal={SIAM Journal on Computing},
+   publisher={Society for Industrial & Applied Mathematics (SIAM)},
+   author={Shor, Peter W.},
+   year={1997},
+   month=oct, pages={1484–1509}
+}
+
+@article{Calderbank_1996,
+   title={Good quantum error-correcting codes exist},
+   volume={54},
+   ISSN={1094-1622},
+   DOI={10.1103/physreva.54.1098},
+   number={2},
+   journal={Physical Review A},
+   publisher={American Physical Society (APS)},
+   author={Calderbank, A. R. and Shor, Peter W.},
+   year={1996},
+   month=aug, pages={1098–1105}
+}
+
+@misc{aharonov1996fault,
+      title={Fault Tolerant Quantum Computation with Constant Error}, 
+      author={Dorit Aharonov and Michael Ben-Or},
+      year={1996},
+      eprint={quant-ph/9611025},
+      archivePrefix={arXiv},
+      primaryClass={quant-ph}
+}
+
+@article{Blunt2022,
+  title = {Perspective on the Current State-of-the-Art of Quantum Computing for Drug Discovery Applications},
+  volume = {18},
+  ISSN = {1549-9626},
+  DOI = {10.1021/acs.jctc.2c00574},
+  number = {12},
+  journal = {Journal of Chemical Theory and Computation},
+  publisher = {American Chemical Society (ACS)},
+  author = {Blunt,  Nick S. and Camps,  Joan and Crawford,  Ophelia and Izsák,  Róbert and Leontica,  Sebastian and Mirani,  Arjun and Moylett,  Alexandra E. and Scivier,  Sam A. and S\"{u}nderhauf,  Christoph and Schopf,  Patrick and Taylor,  Jacob M. and Holzmann,  Nicole},
+  year = {2022},
+  month = nov,
+  pages = {7001–7023}
+}
+
+@book{YuriManinQuantumComputation,   
+    author = {Manin, Yuri},   
+    year = {1980},   
+    title = {Computable and noncomputable},   
+    publisher = {Sovetskoe Radio},
+}
+
+@article{gottesman1998heisenger,
+  title = {The {H}eisenberg Representation of Quantum Computers},
+  author = {Gottesman, Daniel},
+  year = {1998},
+  journal={arXiv preprint arXiv:quant-ph/9807006},
+}
+
+@article{Eastin_2009,
+   title={Restrictions on Transversal Encoded Quantum Gate Sets},
+   volume={102},
+   ISSN={1079-7114},
+   DOI={10.1103/physrevlett.102.110502},
+   number={11},
+   journal={Physical Review Letters},
+   publisher={American Physical Society (APS)},
+   author={Eastin, Bryan and Knill, Emanuel},
+   year={2009},
+   month=mar
+}
+
+@article{bravyi2005universal,
+  title = {Universal Quantum Computation with Ideal {C}lifford Gates and Noisy Ancillas},
+  author = {Bravyi, Sergey and Kitaev, Alexei},
+  journal = {Physical Review A},
+  volume = {71},
+  issue = {2},
+  pages = {022316},
+  year = {2005},
+  publisher = {American Physical Society},
+}
+
+@article{gidney2019efficient,
+  title = {Efficient Magic State Factories with a Catalyzed {$|CCZ\rangle$} to {$2|T\rangle$} Transformation},
+  author = {Gidney, Craig and Fowler, Austin G.},
+  journal = {Quantum},
+  volume = {3},
+  pages = {135},
+  year = {2019}
+}
+
+@misc{gidney2019asymptotically,
+      title={Asymptotically Efficient Quantum {K}aratsuba Multiplication}, 
+      author={Craig Gidney},
+      year={2019},
+      eprint={1904.07356},
+      archivePrefix={arXiv},
+      primaryClass={quant-ph}
+}
+
+@article{campbell2017unified,
+  title = {Unified Framework for Magic State Distillation and Multiqubit Gate Synthesis with Reduced Resource Cost},
+  author = {Campbell, Earl T. and Howard, Mark},
+  journal = {Physical Review A},
+  volume = {95},
+  issue = {2},
+  pages = {022316},
+  year = {2017},
+}
+
+@article{Campbell_2017,
+   title={Roads towards fault-tolerant universal quantum computation},
+   volume={549},
+   ISSN={1476-4687},
+   DOI={10.1038/nature23460},
+   number={7671},
+   journal={Nature},
+   publisher={Springer Science and Business Media LLC},
+   author={Campbell, Earl T. and Terhal, Barbara M. and Vuillot, Christophe},
+   year={2017},
+   month=sep,
+   pages={172–179}
+}
+
+@misc{dewolf2019quantum,
+      title={Quantum Computing: Lecture Notes}, 
+      author={Ronald de Wolf},
+      year={2019},
+      eprint={1907.09415},
+      archivePrefix={arXiv},
+      primaryClass={quant-ph}
+}
+
+@article{Bauer_2020,
+   title={Quantum Algorithms for Quantum Chemistry and Quantum Materials Science},
+   volume={120},
+   ISSN={1520-6890},
+   url={http://dx.doi.org/10.1021/acs.chemrev.9b00829},
+   DOI={10.1021/acs.chemrev.9b00829},
+   number={22},
+   journal={Chemical Reviews},
+   publisher={American Chemical Society (ACS)},
+   author={Bauer, Bela and Bravyi, Sergey and Motta, Mario and Chan, Garnet Kin-Lic},
+   year={2020},
+   month=oct, pages={12685–12717} }
+
+@ARTICLE{Bennett1989-ct,
+  title     = "Time/space trade-offs for reversible computation",
+  author    = "Bennett, Charles H",
+  journal   = "SIAM J. Comput.",
+  publisher = "Society for Industrial \& Applied Mathematics (SIAM)",
+  volume    =  18,
+  number    =  4,
+  pages     = "766--776",
+  month     =  aug,
+  year      =  1989,
+  language  = "en"
+}
+
+%%%%%%%%%%%%%%%% ALPHAZERO %%%%%%%%%%%%%%%%
+
+@article{fawzi2022discovering,
+  author={Fawzi, Alhussein and Balog, Matej and Huang, Aja and Hubert, Thomas and Romera-Paredes, Bernardino and Barekatain, Mohammadamin and Novikov, Alexander and Ruiz, Francisco J.~R. and Schrittwieser, Julian and Swirszcz, Grzegorz and Silver, David and Hassabis, Demis and Kohli, Pushmeet},
+  title={Discovering Faster Matrix Multiplication Algorithms with Reinforcement Learning},
+  journal={Nature},
+  year={2022},
+  volume={610},
+  pages={47--53}
+}
+
+@article{silver2018general,
+  author = {Silver, David and Hubert, Thomas and Schrittwieser, Julian and Antonoglou, Ioannis and Lai, Matthew and Guez, Arthur and Lanctot, Marc and Sifre, Laurent and Kumaran, Dharshan and Graepel, Thore and Lillicrap, Timothy and Simonyan, Karen and Hassabis, Demis},
+  title = {A General Reinforcement Learning Algorithm that Masters Chess, Shogi, and {G}o Through Self-Play},
+  journal = {Science},
+  volume = {362},
+  number = {6419},
+  pages = {1140--1144},
+  year = {2018},
+}
+
+@inproceedings{hubert2021learning,
+  title={Learning and Planning in Complex Action Spaces},
+  author={Hubert, Thomas and Schrittwieser, Julian and Antonoglou, Ioannis and Barekatain, Mohammadamin and Schmitt, Simon and Silver, David},
+  booktitle={International Conference on Machine Learning},
+  pages={4476--4486},
+  year={2021},
+}
+
+@article{ho2019axial,
+  title={Axial Attention in Multidimensional Transformers},
+  author={Ho, Jonathan and Kalchbrenner, Nal and Weissenborn, Dirk and Salimans, Tim},
+  journal={arXiv preprint arXiv:1912.12180},
+  year={2019},
+}
+
+@inproceedings{vaswani2017attention,
+ author = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N and Kaiser, {\L}ukasz and Polosukhin, Illia},
+ booktitle = {Advances in Neural Information Processing Systems},
+ title = {Attention is All you Need},
+ year = {2017}
+}
+
+
+%%%%%%%%%%%%%%%% GADGETS %%%%%%%%%%%%%%%% 
+
+@article{gidney2021cccz,
+  title={A {CCCZ} Gate Performed with 6 {T} Gates},
+  author={Gidney, Craig and Jones, Cody},
+  journal={arXiv preprint arXiv:2106.11513},
+  year={2021}
+}
+
+@article{amy2021phase,
+  title = {Phase-State Duality in Reversible Circuit Design},
+  author = {Amy, Matthew and Ross, Neil J.},
+  journal = {Physical Review A},
+  volume = {104},
+  issue = {5},
+  pages = {052602},
+  year = {2021},
+  month = {Nov},
+}
+
+@article{jones2013lowoverhead,
+  title={Low-Overhead Constructions for the Fault-Tolerant {T}offoli Gate},
+  author={Jones, Cody},
+  journal={Physical Review A},
+  volume=87,
+  number=2,
+  year=2013,
+}
+
+%%%%%%%%%%%%%%%% GENERAL ON QUANTUM GATES AND CIRCUITS %%%%%%%%%%%%%%%% 
+
+@article{barenco1995elementary,
+  title = {Elementary Gates for Quantum Computation},
+  author = {Barenco, Adriano and Bennett, Charles H. and Cleve, Richard and DiVincenzo, David P. and Margolus, Norman and Shor, Peter and Sleator, Tycho and Smolin, John A. and Weinfurter, Harald},
+  journal = {Physical Review A},
+  volume = {52},
+  issue = {5},
+  pages = {3457--3467},
+  year = {1995},
+  month = {Nov},
+}
+
+@article{divincenzo1998quantum,
+  title = {Quantum Gates and Circuits},
+  author = {DiVincenzo, David P.},
+  journal = {Proceedings of the Royal Society of London},
+  volume = {454},
+  pages = {261--276},
+  year = {1998},
+}
+
+@article{song2003simplified,
+  title={The Simplified {T}offoli Gate Implementation by {M}argolus is Optimal},
+  author={Song, Guang and Klappenecker, Andreas},
+  journal={arXiv preprint arXiv:quant-ph/0312225},
+  year={2003}
+}
+
+
+%%%%%%%%%%%%%%%% T-COUNT %%%%%%%%%%%%%%%% 
+
+@misc{amy2016feynman,
+  author = {Amy, Matthew},
+  title = {Feynman},
+  year = {2016},
+  publisher = {GitHub},
+  journal = {GitHub repository},
+  howpublished = {\url{https://github.com/meamy/feynman}}
+}
+
+@article{gheorghiu2022tcount,
+  title={{T-}count and {T-}depth of any Multi-Qubit Unitary},
+  author={Gheorghiu, Vlad and Mosca, Michele and Mukhopadhyay, Priyanka},
+  journal={npj Quantum Information},
+  volume={8},
+  number={141},
+  pages={},
+  year={2022},
+}
+
+@article{beverland2020lower,
+  title={Lower Bounds on the non-{C}lifford Resources for Quantum Computations},
+  author={Beverland, Michael and Campbell, Earl and Howard, Mark and Kliuchnikov, Vadym},
+  journal={Quantum Science and Technology},
+  volume={5},
+  number={3},
+  year={2020},
+}
+
+@article{gosset2013algorithm,
+  author = {Gosset, David and Kliuchnikov, Vadym and Mosca, Michele and Russo, Vincent},
+  title = {An Algorithm for the {T}-Count},
+  year = {2014},
+  volume = {14},
+  number = {15–16},
+  journal = {Quantum Information \& Computation},
+  month = {nov},
+  pages = {1261--1276},
+}
+
+@inproceedings{debeaudrap2020fast,
+  author =	{{de Beaudrap}, Niel and Bian, Xiaoning and Wang, Quanlong},
+  title =	{Fast and Effective Techniques for {T}-Count Reduction via Spider Nest Identities},
+  booktitle =	{Conference on the Theory of Quantum Computation, Communication and Cryptography},
+  pages =	{11:1--11:23},
+  year =	{2020},
+  volume =	{158},
+}
+
+@article{amy2019tcount,
+  author={Amy, Matthew and Mosca, Michele},
+  journal={IEEE Transactions on Information Theory}, 
+  title={{T}-Count Optimization and {R}eed-{M}uller Codes}, 
+  year={2019},
+  volume={65},
+  number={8},
+  pages={4771--4784},
+}
+
+@article{heyfron2018efficient,
+  year = {2018},
+  month = {sep},
+  volume = {4},
+  number = {1},
+  pages = {015004},
+  author = {Heyfron, Luke E. and Campbell, Earl T.},
+  title = {An Efficient Quantum Compiler that Reduces {T} Count},
+  journal = {Quantum Science and Technology},
+}
+
+@article{zhang2019optimizing,
+  title={Optimizing {T} Gates in {C}lifford$+${T} Circuit as $\pi/4$ Rotations Around {P}aulis}, 
+  author={Zhang, Fang and Chen, Jianxin},
+  year={2019},
+  journal={arXiv preprint arXiv:quant-ph/1903.12456},
+}
+
+@article{vandewetering2023optimising,
+  title = {Optimising {T}-Count is {NP}-Hard},
+  author = {van de Wetering, John and Amy, Matthew},
+  year = {2023},
+  journal={arXiv preprint arXiv:2310.05958},
+}
+
+@article{vandewetering2023parameterized,
+  title = {Optimal compilation of parametrised quantum circuits},
+  author = {van de Wetering, John and Yeung, Richie and Laakkonen, Tuomas and Kissinger, Aleks},
+  year = {2024},
+  journal = {arXiv preprint arXiv:2401.12877},
+}
+
+@article{nam2018automated,
+  title={Automated Optimization of Large Quantum Circuits with Continuous Parameters},
+  author={Nam, Yunseong and Ross, Neil J. and Su, Yuan and Childs, Andrew M. and Maslov, Dmitri},
+  journal={npj Quantum Information},
+  volume={4},
+  number={23},
+  pages={},
+  year={2018},
+}
+
+@article{kissinger2019reducing,
+  title={Reducing {T}-Count with the {ZX}-Calculus},
+  author={Kissinger, Aleks and van de Wetering, John},
+  journal={arXiv preprint arXiv:1903.10477},
+  year={2019},
+}
+
+@article{kissinger2022simulating,
+  title={Simulating Quantum Circuits with {ZX}-Calculus Reduced Stabiliser Decompositions},
+  author={Kissinger, Aleks and van de Wetering, John},
+  journal={Quantum Science and Technology},
+  volume={7},
+  pages={044001},
+  year={2022},
+}
+
+@article{amy2013polynomial,
+  title={Polynomial-Time {T}-Depth Optimization of Clifford+{T} Circuits via Matroid Partitioning},
+  author={Amy, Matthew and Maslov, Dmitri and Mosca, Michele},
+  journal={arXiv preprint arXiv:1303.2042},
+  year={2013},
+}
+
+@article{debeaudrap2019techniques,
+  title={Techniques to Reduce $\pi/4$-Parity-Phase Circuits, Motivated by the {ZX} Calculus},
+  author={{de Beaudrap}, Neil and Bian, Xiaoning and Wang, Quanlong},
+  journal={arXiv preprint arXiv:1911.09039},
+  year={2019},
+}
+
+@article{vandaele2023optimal,
+  title={Optimal {H}adamard Gate Count for {C}lifford$+${T} Synthesis of {P}auli Rotations Sequences}, 
+  author={Vandaele, Vivien and Martiel, Simon and Perdrix, Simon and Vuillot, Christophe},
+  journal={arXiv preprint arXiv:2302.07040},
+  year={2023}
+}
+
+@article{vandaele2022phase,
+	year = 2022,
+	month = {sep},
+	volume = {7},
+	number = {4},
+	pages = {045027},
+	author = {Vivien Vandaele and Simon Martiel and Timoth{\'{e}}e Goubault de Brugi{\`{e}}re},
+	title = {Phase Polynomials Synthesis Algorithms for {NISQ} Architectures and Beyond},
+	journal = {Quantum Science and Technology}
+}
+
+
+@article{degriend2020architectureaware,
+  title={Architecture-Aware Synthesis of Phase Polynomials for {NISQ} Devices}, 
+  author={Meijer-van de Griend, Arianne and Duncan, Ross},
+  year={2020},
+  journal={arXiv preprint arXiv:quant-ph/2004.06052},
+}
+
+
+@inproceedings{meuli2018sat,
+	address = {Cham},
+	author = {Meuli, Giulia and Soeken, Mathias and De Micheli, Giovanni},
+	booktitle = {Reversible Computation},
+	editor = {Kari, Jarkko and Ulidowski, Irek},
+	pages = {175--188},
+	publisher = {Springer International Publishing},
+	title = {SAT-Based {\{}CNOT, T{\}} Quantum Circuit Synthesis},
+	year = {2018}
+}
+
+@article{dawson2005quantum,
+author = {Dawson, Christopher M. and Hines, Andrew P. and Mortimer, Duncan and Haselgrove, Henry L. and Nielsen, Michael A. and Osborne, Tobias J.},
+title = {Quantum Computing and Polynomial Equations over the Finite Field $Z$2},
+year = {2005},
+issue_date = {March 2005},
+publisher = {Rinton Press, Incorporated},
+address = {Paramus, NJ},
+volume = {5},
+number = {2},
+issn = {1533-7146},
+abstract = {What is the computational power of a quantum computer? We show that determining the output of a quantum computation is equivalent to counting the number of solutions to an easily computed set of polynomials defined over the finite field Z2. This connection allows simple proofs to be given for two known relationships between quantum and classical complexity classes, namely BQP ⊆ PP and BQP ⊆ PP.},
+journal = {Quantum Info. Comput.},
+month = {mar},
+pages = {102-112},
+numpages = {11},
+keywords = {computing, complexity, quantum, polynomials}
+}
+
+
+@inproceedings{demoura2008z3,
+	address = {Berlin, Heidelberg},
+	author = {de Moura, Leonardo and Bj{\o}rner, Nikolaj},
+	booktitle = {Tools and Algorithms for the Construction and Analysis of Systems},
+	editor = {Ramakrishnan, C. R. and Rehof, Jakob},
+	isbn = {978-3-540-78800-3},
+	pages = {337--340},
+	publisher = {Springer Berlin Heidelberg},
+	title = {Z3: An Efficient {SMT} Solver},
+	year = {2008}
+}
+
+
+%%%%%%%%%%%%%%%% T-DEPTH %%%%%%%%%%%%%%%% 
+
+@article{amy2013meet,
+  author={Amy, Matthew and Maslov, Dmitri and Mosca, Michele and Roetteler, Martin},
+  journal={IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems}, 
+  title={A Meet-in-the-Middle Algorithm for Fast Synthesis of Depth-Optimal Quantum Circuits}, 
+  year={2013},
+  volume={32},
+  number={6},
+  pages={818--830},
+}
+
+@article{gidney2020quantum,
+  author={Gidney, Craig},
+  title={Quantum Block Lookahead Adders and the Wait for Magic States},
+  journal={arXiv preprint arXiv:2012.01624},
+  year={2020}
+}
+
+%%%%%%%%%%%%%%%% APPLICATIONS (ARITHMETIC) %%%%%%%%%%%%%%%% 
+
+@article{montgomery2005five,
+  author={Montgomery, Peter L.},
+  journal={IEEE Transactions on Computers}, 
+  title={Five, Six, and Seven-Term {K}aratsuba-Like Formulae},
+  year={2005},
+  volume={54},
+  number={3},
+  pages={362--369},
+}
+
+@article{fan2007comments,
+  author={Fan, Haining and Hasan, M. Anwar},
+  journal={IEEE Transactions on Computers}, 
+  title={Comments on ``Five, Six, and Seven-Term {K}aratsuba-Like Formulae''}, 
+  year={2007},
+  volume={56},
+  number={5},
+  pages={716-717},
+  doi={10.1109/TC.2007.1024}
+}
+
+
+@inproceedings{barbulescu2012finding,
+	address = {Berlin, Heidelberg},
+	author = {Barbulescu, Razvan and Detrey, J{\'e}r{\'e}mie and Estibals, Nicolas and Zimmermann, Paul},
+	booktitle = {Arithmetic of Finite Fields},
+	editor = {{\"O}zbudak, Ferruh and Rodr{\'\i}guez-Henr{\'\i}quez, Francisco},
+	isbn = {978-3-642-31662-3},
+	pages = {168--186},
+	publisher = {Springer Berlin Heidelberg},
+	title = {Finding Optimal Formulae for Bilinear Maps},
+	year = {2012}}
+
+
+@article{karatsuba1962multiplication,
+    author={Karatsuba, Anatoly and Ofman, Yuri},
+    title = {Multiplication of Many-Digital Numbers by Automatic Computers},
+    journal = {Proceedings of the USSR Academy of Sciences},
+    year = {1962},
+    volume = {145},
+    issue = {2},
+    pages = {293--294}
+}
+
+@inproceedings{cheung2008design,
+  title={On the Design and Optimization of a Quantum Polynomial-Time Attack on Elliptic Curve Cryptography},
+  author={Cheung, Donny and Maslov, Dmitri and Mathew, Jimson and Pradhan, Dhiraj K.},
+  booktitle={Theory of Quantum Computation, Communication, and Cryptography},
+  volume={5106},
+  pages={96--104},
+  year={2008},
+}
+
+@article{gidney2018halving,
+  title={Halving the Cost of Quantum Addition},
+  author={Gidney, Craig},
+  journal={Quantum},
+  volume={2},
+  number={74},
+  year={2018},
+}
+
+@inproceedings{munson2020andgates,
+  title={{AND}-Gates in {ZX}-Calculus: Spider Nest Identities and {QBC}-Completeness},
+  author={Munson, Anthony and Coecke, Bob and Wang, Quanlong},
+  booktitle={Quantum Physics and Logic},
+  year={2020},
+}
+
+@misc{nam2018optimizer,
+  author = {Nam, Yunseong and Ross, Neil J. and Su, Yuan and Childs, Andrew M. and Maslov, Dmitri},
+  title = {Optimizer},
+  year = {2018},
+  publisher = {GitHub},
+  journal = {GitHub repository},
+  howpublished = {\url{https://github.com/njross/optimizer}},
+}
+
+@article{low2018trading,
+  author = {Low, Guang Hao and Kliuchnikov, Vadym and Schaeffer, Luke},
+  year = {2018},
+  title = {Trading {T}-Gates for Dirty Qubits in State Preparation and Unitary Synthesis},
+  journal={arXiv preprint arXiv:1812.00954},
+}
+
+@article{cuccaro2004new,
+  author = {Cuccaro, Steven A. and Draper, Thomas G. and Kutin, Samuel A. and Moulton, David Petrie},
+  year={2004},
+  title={A new Quantum Ripple-Carry Addition Circuit},
+  journal={arXiv preprint arXiv:quant-ph/0410184},
+}
+
+
+%%%%%%%%%%%%%%%% APPLICATIONS (CHEMISTRY) %%%%%%%%%%%%%%%% 
+
+@article{reiher2017elucidating,
+  title={Elucidating Reaction Mechanisms on Quantum Computers},
+  author={Reiher, Markus and Wiebe, Nathan and Svore, Krysta M. and Wecker, Dave and Troyer, Matthias},
+  journal={Proceedings of the National Academy of Sciences},
+  volume={114},
+  number={29},
+  pages={7555--7560},
+  year={2017},
+}
+
+@article{vonburg2021quantum,
+  title = {Quantum computing enhanced computational catalysis},
+  author = {von Burg, Vera and Low, Guang Hao and H\"aner, Thomas and Steiger, Damian S. and Reiher, Markus and Roetteler, Martin and Troyer, Matthias},
+  journal = {Phys. Rev. Res.},
+  volume = {3},
+  issue = {3},
+  pages = {033055},
+  numpages = {16},
+  year = {2021},
+  month = {Jul},
+  publisher = {American Physical Society},
+  doi = {10.1103/PhysRevResearch.3.033055},
+}
+
+
+@article{PRXQuantum.2.040332,
+  title = {Fault-Tolerant Quantum Simulations of Chemistry in First Quantization},
+  author = {Su, Yuan and Berry, Dominic W. and Wiebe, Nathan and Rubin, Nicholas and Babbush, Ryan},
+  journal = {PRX Quantum},
+  volume = {2},
+  issue = {4},
+  pages = {040332},
+  numpages = {82},
+  year = {2021},
+  month = {Nov},
+  publisher = {American Physical Society},
+  doi = {10.1103/PRXQuantum.2.040332},
+}
+
+@article{babbush2018encoding,
+  title = {Encoding Electronic Spectra in Quantum Circuits with Linear T Complexity},
+  author = {Babbush, Ryan and Gidney, Craig and Berry, Dominic W. and Wiebe, Nathan and McClean, Jarrod and Paler, Alexandru and Fowler, Austin and Neven, Hartmut},
+  journal = {Physical Review X},
+  volume = {8},
+  issue = {4},
+  pages = {041015},
+  numpages = {36},
+  year = {2018},
+  month = {Oct},
+}
+
+@article{Berry2019qubitizationof,
+  doi = {10.22331/q-2019-12-02-208},
+  title = {Qubitization of {A}rbitrary {B}asis {Q}uantum {C}hemistry {L}everaging {S}parsity and {L}ow {R}ank {F}actorization},
+  author = {Berry, Dominic W. and Gidney, Craig and Motta, Mario and McClean, Jarrod R. and Babbush, Ryan},
+  journal = {{Quantum}},
+  issn = {2521-327X},
+  publisher = {{Verein zur F{\"{o}}rderung des Open Access Publizierens in den Quantenwissenschaften}},
+  volume = {3},
+  pages = {208},
+  month = dec,
+  year = {2019}
+}
+
+@article{PRXQuantum.2.030305,
+  title = {Even More Efficient Quantum Computations of Chemistry Through Tensor Hypercontraction},
+  author = {Lee, Joonho and Berry, Dominic W. and Gidney, Craig and Huggins, William J. and McClean, Jarrod R. and Wiebe, Nathan and Babbush, Ryan},
+  journal = {PRX Quantum},
+  volume = {2},
+  issue = {3},
+  pages = {030305},
+  numpages = {62},
+  year = {2021},
+  month = {Jul},
+  publisher = {American Physical Society},
+  doi = {10.1103/PRXQuantum.2.030305},
+}
+
+@article{ShokrianZini2023quantumsimulationof,
+  doi = {10.22331/q-2023-07-10-1049},
+  title = {Quantum simulation of battery materials using ionic pseudopotentials},
+  author = {Shokrian Zini, Modjtaba and Delgado, Alain and dos Reis, Roberto and Moreno Casares, Pablo Antonio and Mueller, Jonathan E. and Voigt, Arne-Christian and Arrazola, Juan Miguel},
+  journal = {{Quantum}},
+  issn = {2521-327X},
+  publisher = {{Verein zur F{\"{o}}rderung des Open Access Publizierens in den Quantenwissenschaften}},
+  volume = {7},
+  pages = {1049},
+  month = jul,
+  year = {2023}
+}
+
+@article{Steudtner2023faulttolerant,
+  doi = {10.22331/q-2023-11-06-1164},
+  title = {Fault-tolerant quantum computation of molecular observables},
+  author = {Steudtner, Mark and Morley-Short, Sam and Pol, William and Sim, Sukin and Cortes, Cristian L. and Loipersberger, Matthias and Parrish, Robert M. and Degroote, Matthias and Moll, Nikolaj and Santagati, Raffaele and Streif, Michael},
+  journal = {{Quantum}},
+  issn = {2521-327X},
+  publisher = {{Verein zur F{\"{o}}rderung des Open Access Publizierens in den Quantenwissenschaften}},
+  volume = {7},
+  pages = {1164},
+  month = nov,
+  year = {2023}
+}
+
+
+@article{chan-nature-advantage,
+	author = {Lee, Seunghoon and Lee, Joonho and Zhai, Huanchen and Tong, Yu and Dalzell, Alexander M. and Kumar, Ashutosh and Helms, Phillip and Gray, Johnnie and Cui, Zhi-Hao and Liu, Wenyuan and Kastoryano, Michael and Babbush, Ryan and Preskill, John and Reichman, David R. and Campbell, Earl T. and Valeev, Edward F. and Lin, Lin and Chan, Garnet Kin-Lic},
+	date = {2023/04/07},
+	date-added = {2023-12-07 15:34:30 +0000},
+	date-modified = {2023-12-07 15:34:30 +0000},
+	doi = {10.1038/s41467-023-37587-6},
+	id = {Lee2023},
+	isbn = {2041-1723},
+	journal = {Nature Communications},
+	number = {1},
+	pages = {1952},
+	title = {Evaluating the evidence for exponential quantum advantage in ground-state quantum chemistry},
+	volume = {14},
+	year = {2023},
+}
+
+@article{chem-tensornet,
+	abstract = {Originally developed in the context of condensed-matter physics and based on renormalization group ideas, tensor networks have been revived thanks to quantum information theory and the progress in understanding the role of entanglement in quantum many-body systems. Moreover, tensor network states have turned out to play a key role in other scientific disciplines. In this context, here I provide an overview of the basic concepts and key developments in the field. I briefly discuss the most important tensor network structures and algorithms, together with an outline of advances related to global and gauge symmetries, fermions, topological order, classification of phases, entanglement Hamiltonians, holografic duality, artificial intelligence, the 2D Hubbard model, 2D quantum antiferromagnets, conformal field theory, quantum chemistry, disordered systems and many-body localization.},
+	author = {Or{\'u}s, Rom{\'a}n},
+	date = {2019/09/01},
+	date-added = {2024-01-18 16:55:02 +0000},
+	date-modified = {2024-01-18 16:55:02 +0000},
+	doi = {10.1038/s42254-019-0086-7},
+	id = {Or{\'u}s2019},
+	isbn = {2522-5820},
+	journal = {Nature Reviews Physics},
+	number = {9},
+	pages = {538--550},
+	title = {Tensor networks for complex quantum systems},
+	volume = {1},
+	year = {2019},
+}
+	
+
+@article{msft-femoco,
+	abstract = {With rapid recent advances in quantum technology, we are close to the threshold of quantum devices whose computational powers can exceed those of classical supercomputers. Here, we show that a quantum computer can be used to elucidate reaction mechanisms in complex chemical systems, using the open problem of biological nitrogen fixation in nitrogenase as an example. We discuss how quantum computers can augment classical computer simulations used to probe these reaction mechanisms, to significantly increase their accuracy and enable hitherto intractable simulations. Our resource estimates show that, even when taking into account the substantial overhead of quantum error correction, and the need to compile into discrete gate sets, the necessary computations can be performed in reasonable time on small quantum computers. Our results demonstrate that quantum computers will be able to tackle important problems in chemistry without requiring exorbitant resources.},
+	author = {Markus Reiher and Nathan Wiebe and Krysta M. Svore and Dave Wecker and Matthias Troyer},
+	doi = {10.1073/pnas.1619152114},
+	eprint = {https://www.pnas.org/doi/pdf/10.1073/pnas.1619152114},
+	journal = {Proceedings of the National Academy of Sciences},
+	number = {29},
+	pages = {7555-7560},
+	title = {Elucidating reaction mechanisms on quantum computers},
+	volume = {114},
+	year = {2017},
+}
+
+%%%%%%%%%%%%%%%% ML APPROACHES FOR QUANTUM COMPUTATIONS %%%%%%%%%%%%%%%% 
+
+@article{moro2021quantum,
+	author = {Moro, Lorenzo and Paris, Matteo G. A. and Restelli, Marcello and Prati, Enrico},
+	doi = {10.1038/s42005-021-00684-3},
+	isbn = {2399-3650},
+	journal = {Communications Physics},
+	number = {1},
+	pages = {178},
+	title = {Quantum compiling by deep reinforcement learning},
+	volume = {4},
+	year = {2021}
+}
+
+@article{fosel2021quantum,
+  author = {F\"{o}sel, Thomas and Niu, Murphy Y. and Marquardt, Floriand and Li, Li},
+  title = {Quantum circuit optimization with deep reinforcement learning},
+  year = {2021},
+  journal={arXiv preprint arXiv:quant-ph/2103.07585},
+}
+
+@article{rosenhahn2023montecarlo,
+  title = {Monte {C}arlo graph search for quantum circuit optimization},
+  author = {Rosenhahn, Bodo and Osborne, Tobias J.},
+  journal = {Phys. Rev. A},
+  volume = {108},
+  issue = {6},
+  pages = {062615},
+  numpages = {10},
+  year = {2023},
+  month = {Dec},
+  publisher = {American Physical Society},
+  doi = {10.1103/PhysRevA.108.062615}
+}
+
+@misc{nagele2023optimizing,
+      title={Optimizing ZX-Diagrams with Deep Reinforcement Learning}, 
+      author={Maximilian Nägele and Florian Marquardt},
+      year={2023},
+      eprint={2311.18588},
+      archivePrefix={arXiv},
+      primaryClass={quant-ph}
+}
+
+@misc{quetschlich2023compiler,
+      title={Compiler Optimization for Quantum Computing Using Reinforcement Learning}, 
+      author={Nils Quetschlich and Lukas Burgholzer and Robert Wille},
+      year={2023},
+      eprint={2212.04508},
+      archivePrefix={arXiv},
+      primaryClass={quant-ph}
+}
+
+@article{pozzi2022using,
+author = {Pozzi, Matteo G. and Herbert, Steven J. and Sengupta, Akash and Mullins, Robert D.},
+title = {Using Reinforcement Learning to Perform Qubit Routing in Quantum Compilers},
+year = {2022},
+issue_date = {June 2022},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+volume = {3},
+number = {2},
+doi = {10.1145/3520434},
+journal = {ACM Transactions on Quantum Computing},
+month = {may},
+articleno = {10},
+numpages = {25},
+keywords = {neural networks, deep learning, machine learning, quantum circuits, tket, qiskit, simulated annealing, Q-learning, qubit mapping, qubit routing}
+}
+
+@misc{sinha2022qubit,
+      title={Qubit Routing using Graph Neural Network aided {M}onte {C}arlo Tree Search}, 
+      author={Animesh Sinha and Utkarsh Azad and Harjinder Singh},
+      year={2022},
+      eprint={2104.01992},
+      archivePrefix={arXiv},
+      primaryClass={quant-ph}
+}
+
+@misc{riu2023reinforcement,
+      title={Reinforcement Learning Based Quantum Circuit Optimization via ZX-Calculus}, 
+      author={Jordi Riu and Jan Nogué and Gerard Vilaplana and Artur Garcia-Saez and Marta P. Estarellas},
+      year={2023},
+      eprint={2312.11597},
+      archivePrefix={arXiv},
+      primaryClass={quant-ph}
+}
+
+@article{kuo2021quantum,
+  author = {Kuo, En-Jui and Fang, Yao-Lung L. and Chen, Samuel Y.-C.},
+  title = {Quantum Architecture Search via Deep Reinforcement Learning},
+  year = {2021},
+  journal={arXiv preprint arXiv:quant-ph/2104.07715},
+}
+
+
+@article{zhu2023quantum,
+	author = {Zhu, Xianchao and Hou, Xiaokai},
+	doi = {10.1038/s41598-023-32349-2},
+	id = {Zhu2023},
+	isbn = {2045-2322},
+	journal = {Scientific Reports},
+	number = {1},
+	pages = {5157},
+	title = {Quantum architecture search via truly proximal policy optimization},
+    volume = {13},
+	year = {2023},
+}
+
+@inproceedings{ostaszewski2021reinforcement,
+  author = {Ostaszewski, Mateusz and Trenkwalder, Lea M. and Masarczyk, Wojciech and Scerri, Eleanor and Dunjko, Vedran},
+  booktitle = {Advances in Neural Information Processing Systems},
+  editor = {M. Ranzato and A. Beygelzimer and Y. Dauphin and P.S. Liang and J. Wortman Vaughan},
+  pages = {18182--18194},
+  publisher = {Curran Associates, Inc.},
+  title = {Reinforcement learning for optimization of variational quantum circuit architectures},
+  volume = {34},
+  year = {2021},
+}
+
+@inproceedings{yao2022montecarlo,
+  title = 	 {{M}onte {C}arlo Tree Search based Hybrid Optimization of Variational Quantum Circuits},
+  author =       {Yao, Jiahao and Li, Haoya and Bukov, Marin and Lin, Lin and Ying, Lexing},
+  booktitle = 	 {Proceedings of Mathematical and Scientific Machine Learning},
+  pages = 	 {49--64},
+  year = 	 {2022},
+  editor = 	 {Dong, Bin and Li, Qianxiao and Wang, Lei and Xu, Zhi-Qin John},
+  volume = 	 {190},
+  series = 	 {Proceedings of Machine Learning Research},
+  month = 	 {15--17 Aug},
+  publisher =    {PMLR},
+}
+
+@article{lcu_wiebe,
+author = {Childs, Andrew M. and Wiebe, Nathan},
+title = {Hamiltonian simulation using linear combinations of unitary operations},
+year = {2012},
+issue_date = {November 2012},
+publisher = {Rinton Press, Incorporated},
+address = {Paramus, NJ},
+volume = {12},
+number = {11–12},
+issn = {1533-7146},
+abstract = {We present a new approach to simulating Hamiltonian dynamics based on implementing linear combinations of unitary operations rather than products of unitary operations. The resulting algorithm has superior performance to existing simulation algorithms based on product formulas and, most notably, scales better with the simulation error than any known Hamiltonian simulation technique. Our main tool is a general method to nearly deterministically implement linear combinations of nearby unitary operations, which we show is optimal among a large class of methods.},
+journal = {Quantum Info. Comput.},
+month = {nov},
+pages = {901–924},
+numpages = {24},
+keywords = {quantum simulation, quantum computing}
+}
+
+
+@article{Low2019hamiltonian,
+  doi = {10.22331/q-2019-07-12-163},
+  url = {https://doi.org/10.22331/q-2019-07-12-163},
+  title = {Hamiltonian {S}imulation by {Q}ubitization},
+  author = {Low, Guang Hao and Chuang, Isaac L.},
+  journal = {{Quantum}},
+  issn = {2521-327X},
+  publisher = {{Verein zur F{\"{o}}rderung des Open Access Publizierens in den Quantenwissenschaften}},
+  volume = {3},
+  pages = {163},
+  month = jul,
+  year = {2019}
+}

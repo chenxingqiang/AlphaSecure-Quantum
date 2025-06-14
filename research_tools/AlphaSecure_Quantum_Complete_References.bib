@@ -1,0 +1,293 @@
+% AlphaSecure-Quantum 论文完整参考文献
+% 生成时间: 2025-05-28
+% 包含核心文献、搜索发现的文献和建议补充的重要文献
+
+% ========================================
+% 1. 核心AlphaTensor和强化学习文献
+% ========================================
+
+@article{fawzi2022alphatensor,
+  title={Discovering faster matrix multiplication algorithms with reinforcement learning},
+  author={Fawzi, Alhussein and Balog, Matej and Huang, Aja and Hubert, Thomas and Romera-Paredes, Bernardino and Barekatain, Mohammadamin and Novikov, Alexander and Ruiz, Francisco J R and Schrittwieser, Julian and Swirszcz, Grzegorz and others},
+  journal={Nature},
+  volume={610},
+  number={7930},
+  pages={47--53},
+  year={2022},
+  publisher={Nature Publishing Group},
+  note={核心AlphaTensor论文 - 我们工作的理论基础}
+}
+
+@article{weiden2024quantum,
+  title={High Precision Fault-Tolerant Quantum Circuit Synthesis by Diagonalization using Reinforcement Learning},
+  author={Weiden, M and Younis, E and Kubiatowicz, J},
+  journal={arXiv preprint arXiv:2409.00433},
+  year={2024},
+  note={量子电路强化学习合成}
+}
+
+@article{rietsch2024clifford,
+  title={Unitary synthesis of clifford+ t circuits with reinforcement learning},
+  author={Rietsch, S and Ufrecht, C},
+  journal={IEEE International Conference on Quantum Computing},
+  year={2024},
+  note={Clifford+T电路强化学习合成}
+}
+
+% ========================================
+% 2. 量子密码学基础文献
+% ========================================
+
+@article{brakerski2014leveled,
+  title={(Leveled) fully homomorphic encryption without bootstrapping},
+  author={Brakerski, Zvika and Gentry, Craig and Vaikuntanathan, Vinod},
+  journal={ACM Transactions on Computation Theory},
+  volume={6},
+  number={3},
+  pages={1--36},
+  year={2014},
+  publisher={ACM},
+  note={BGV同态加密方案}
+}
+
+@inproceedings{cheon2017homomorphic,
+  title={Homomorphic encryption for arithmetic of approximate numbers},
+  author={Cheon, Jung Hee and Kim, Andrey and Kim, Miran and Song, Yongsoo},
+  booktitle={International Conference on the Theory and Application of Cryptology and Information Security},
+  pages={409--437},
+  year={2017},
+  organization={Springer},
+  note={CKKS同态加密方案}
+}
+
+@inproceedings{groth2016size,
+  title={On the size of pairing-based non-interactive arguments},
+  author={Groth, Jens},
+  booktitle={Annual International Conference on the Theory and Applications of Cryptographic Techniques},
+  pages={305--326},
+  year={2016},
+  organization={Springer},
+  note={zk-SNARK基础理论}
+}
+
+@techreport{nist2024pqc,
+  title={Post-Quantum Cryptography Standardization: Selected Algorithms 2022},
+  author={{NIST}},
+  institution={National Institute of Standards and Technology},
+  year={2024},
+  note={Kyber和Dilithium后量子密码学标准}
+}
+
+% ========================================
+% 3. T门优化和量子容错计算
+% ========================================
+
+@article{amy2013meet,
+  title={A meet-in-the-middle algorithm for fast synthesis of depth-optimal quantum circuits},
+  author={Amy, Matthew and Maslov, Dmitri and Mosca, Michele and Roetteler, Martin},
+  journal={IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems},
+  volume={32},
+  number={6},
+  pages={818--830},
+  year={2013},
+  publisher={IEEE},
+  note={T门计数最小化经典算法}
+}
+
+@article{bravyi2005universal,
+  title={Universal quantum computation with ideal Clifford gates and noisy ancillas},
+  author={Bravyi, Sergey and Kitaev, Alexei},
+  journal={Physical Review A},
+  volume={71},
+  number={2},
+  pages={022316},
+  year={2005},
+  publisher={APS},
+  note={魔态蒸馏理论基础}
+}
+
+@article{fowler2012surface,
+  title={Surface codes: Towards practical large-scale quantum computation},
+  author={Fowler, Austin G and Mariantoni, Matteo and Martinis, John M and Cleland, Andrew N},
+  journal={Physical Review A},
+  volume={86},
+  number={3},
+  pages={032324},
+  year={2012},
+  publisher={APS},
+  note={表面码与T门关系}
+}
+
+@article{biswal2022quantum,
+  title={Quantum Fault-Tolerant Implementation of a Majority-Based 4-Bit BCD Adder},
+  author={Biswal, L and Maity, NP and Rahaman, H},
+  journal={Springer Lecture Notes in Computer Science},
+  year={2022},
+  note={量子容错BCD加法器T门优化}
+}
+
+% ========================================
+% 4. 张量分解数学基础
+% ========================================
+
+@book{landsberg2012tensors,
+  title={Tensors: geometry and applications},
+  author={Landsberg, Joseph M},
+  volume={128},
+  year={2012},
+  publisher={American Mathematical Society},
+  series={Graduate Studies in Mathematics},
+  note={Waring分解理论基础}
+}
+
+@article{comon2008symmetric,
+  title={Symmetric tensors and symmetric tensor rank},
+  author={Comon, Pierre and Golub, Gene and Lim, Lek-Heng and Mourrain, Bernard},
+  journal={SIAM Journal on Matrix Analysis and Applications},
+  volume={30},
+  number={3},
+  pages={1254--1279},
+  year={2008},
+  publisher={SIAM},
+  note={对称张量分解理论}
+}
+
+@article{uotila2024tensor,
+  title={Tensor Decompositions and Adiabatic Quantum Computing for Discovering Practical Matrix Multiplication Algorithms},
+  author={Uotila, V},
+  journal={IEEE International Conference on Quantum Computing},
+  year={2024},
+  note={张量分解在量子计算中的应用}
+}
+
+% ========================================
+% 5. 安全性保持与Gadgetization
+% ========================================
+
+@inproceedings{ishai2003private,
+  title={Private circuits: Securing hardware against probing attacks},
+  author={Ishai, Yuval and Sahai, Amit and Wagner, David},
+  booktitle={Annual International Cryptology Conference},
+  pages={463--481},
+  year={2003},
+  organization={Springer},
+  note={Gadgetization理论基础}
+}
+
+@inproceedings{kocher1999differential,
+  title={Differential power analysis},
+  author={Kocher, Paul and Jaffe, Joshua and Jun, Benjamin},
+  booktitle={Annual International Cryptology Conference},
+  pages={388--397},
+  year={1999},
+  organization={Springer},
+  note={侧信道攻击防护}
+}
+
+% ========================================
+% 6. 量子电路合成与优化
+% ========================================
+
+@article{ge2024quantum,
+  title={Quantum circuit synthesis and compilation optimization: Overview and prospects},
+  author={Ge, Y and Wenjie, W and Yuheng, C and Xudong, L},
+  journal={arXiv preprint arXiv:2407.00736},
+  year={2024},
+  note={量子电路合成综述}
+}
+
+@article{matteo2020fault,
+  title={Fault-tolerant resource estimation of quantum random-access memories},
+  author={Di Matteo, O and Gheorghiu, V},
+  journal={IEEE Transactions on Quantum Engineering},
+  year={2020},
+  note={量子容错资源估计}
+}
+
+% ========================================
+% 7. 多目标优化和强化学习理论
+% ========================================
+
+@article{speck2023finding,
+  title={Finding matrix multiplication algorithms with classical planning},
+  author={Speck, D and H{\"o}ft, P and Gnad, D and Seipp, J},
+  journal={International Conference on Automated Planning and Scheduling},
+  year={2023},
+  note={经典规划方法发现矩阵乘法算法}
+}
+
+@article{zhou2025reinforcing,
+  title={Reinforcing General Reasoning without Verifiers},
+  author={Zhou, Xiangxin and Liu, Zichen and Sims, Anya and Wang, Haonan and Pang, Tianyu and Li, Chongxuan and Wang, Liang and Lin, Min and Du, Chao},
+  journal={arXiv preprint arXiv:2505.21493},
+  year={2025},
+  note={无验证器的强化学习推理}
+}
+
+% ========================================
+% 8. 量子密码学应用实例
+% ========================================
+
+@article{avanzi2021crystals,
+  title={CRYSTALS-Kyber algorithm specifications and supporting documentation},
+  author={Avanzi, Roberto and Bos, Joppe and Ducas, L{\'e}o and Kiltz, Eike and Lepoint, Tancr{\`e}de and Lyubashevsky, Vadim and Schanck, John M and Schwabe, Peter and Seiler, Gregor and Stehl{\'e}, Damien},
+  journal={NIST PQC Round},
+  volume={3},
+  pages={4--77},
+  year={2021},
+  note={Kyber密码学方案规范}
+}
+
+@article{ducas2018crystals,
+  title={CRYSTALS-Dilithium: A lattice-based digital signature scheme},
+  author={Ducas, L{\'e}o and Kiltz, Eike and Lepoint, Tancr{\`e}de and Lyubashevsky, Vadim and Schwabe, Peter and Seiler, Gregor and Stehl{\'e}, Damien},
+  journal={IACR Transactions on Cryptographic Hardware and Embedded Systems},
+  pages={238--268},
+  year={2018},
+  note={Dilithium数字签名方案}
+}
+
+% ========================================
+% 9. 量子算法和复杂性理论
+% ========================================
+
+@article{shor1999polynomial,
+  title={Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer},
+  author={Shor, Peter W},
+  journal={SIAM review},
+  volume={41},
+  number={2},
+  pages={303--332},
+  year={1999},
+  publisher={SIAM},
+  note={Shor算法 - 量子密码学威胁基础}
+}
+
+@article{grover1996fast,
+  title={A fast quantum mechanical algorithm for database search},
+  author={Grover, Lov K},
+  journal={Proceedings of the twenty-eighth annual ACM symposium on Theory of computing},
+  pages={212--219},
+  year={1996},
+  note={Grover算法 - 对称密码学威胁}
+}
+
+% ========================================
+% 10. 实验验证和基准测试
+% ========================================
+
+@article{cross2017open,
+  title={Open quantum assembly language},
+  author={Cross, Andrew W and Bishop, Lev S and Smolin, John A and Gambetta, Jay M},
+  journal={arXiv preprint arXiv:1707.03429},
+  year={2017},
+  note={OpenQASM量子汇编语言}
+}
+
+@article{qiskit2019,
+  title={Qiskit: An open-source framework for quantum computing},
+  author={{Qiskit contributors}},
+  journal={Zenodo},
+  year={2019},
+  note={Qiskit量子计算框架}
+} 
