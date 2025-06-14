@@ -16,6 +16,7 @@ from learning_curves_experiment import LearningCurvesExperiment
 from security_analysis_experiment import SecurityAnalysisExperiment
 from scalability_experiment import ScalabilityExperiment
 from real_t_gate_optimization_experiment import RealTGateOptimizationExperiment
+from ablation_study_experiment import AblationStudyExperiment
 
 # Import figure generation
 sys.path.append('..')
@@ -90,9 +91,9 @@ class ExperimentCoordinator:
             print(f"✗ Security analysis experiment failed: {str(e)}")
             all_results['security_analysis'] = None
 
-        # 4. Scalability Experiment with GRPO
+        # 4. Scalability Experiment
         print("\n" + "="*60)
-        print("EXPERIMENT 4: Scalability Analysis with GRPO")
+        print("EXPERIMENT 4: Scalability Analysis")
         print("="*60)
         try:
             scalability_exp = ScalabilityExperiment()
@@ -102,10 +103,23 @@ class ExperimentCoordinator:
         except Exception as e:
             print(f"✗ Scalability experiment failed: {str(e)}")
             all_results['scalability'] = None
-
-        # 5. Real T-gate Optimization with GRPO (comprehensive test with all circuits)
+            
+        # 5. Ablation Study Experiment
         print("\n" + "="*60)
-        print("EXPERIMENT 5: Comprehensive T-gate Optimization with GRPO")
+        print("EXPERIMENT 5: Ablation Study")
+        print("="*60)
+        try:
+            ablation_exp = AblationStudyExperiment()
+            ablation_results, ablation_summary = ablation_exp.run_experiment()
+            all_results['ablation_study'] = ablation_results
+            print("✓ Ablation study experiment completed successfully")
+        except Exception as e:
+            print(f"✗ Ablation study experiment failed: {str(e)}")
+            all_results['ablation_study'] = None
+
+        # 6. Real T-gate Optimization with GRPO (comprehensive test with all circuits)
+        print("\n" + "="*60)
+        print("EXPERIMENT 6: Comprehensive T-gate Optimization with GRPO")
         print("="*60)
         try:
             real_exp = RealTGateOptimizationExperiment()

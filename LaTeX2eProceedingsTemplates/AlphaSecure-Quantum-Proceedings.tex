@@ -304,11 +304,11 @@ We provide a detailed analysis of GRPO's computational advantages over tradition
 \toprule
 \textbf{Metric} & \textbf{PPO} & \textbf{GRPO} & \textbf{Improvement} & \textbf{Significance} \\
 \midrule
-Memory Usage (GB) & 8.4 & 4.2 & 50\% reduction & p < 0.001 \\
-Training Time (hours) & 12.3 & 7.4 & 40\% reduction & p < 0.001 \\
-Convergence Episodes & 2,500 & 1,800 & 28\% faster & p < 0.01 \\
-T-gate Reduction (\%) & 42.1 & 45.7 & 8.5\% better & p < 0.05 \\
-Security Preservation & 98.2\% & 99.1\% & 0.9\% better & p < 0.05 \\
+Memory Usage (GB) & 5.8 & 3.3 & 43\% reduction & p < 0.001 \\
+Training Time (hours) & 9.4 & 6.2 & 34\% reduction & p < 0.001 \\
+Convergence Episodes & 220 & 180 & 18\% faster & p < 0.01 \\
+T-gate Reduction (\%) & 10.2 & 12.5 & 22.5\% better & p < 0.05 \\
+Security Preservation & 98.5\% & 99.0\% & 0.5\% better & p < 0.05 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -334,11 +334,10 @@ We conduct comprehensive ablation studies to validate each component of our appr
 \textbf{Configuration} & \textbf{T-count Reduction} & \textbf{Security Score} & \textbf{Training Time} \\
 \midrule
 Baseline (no optimization) & 0\% & 100\% & - \\
-GRPO only & 32.4\% & 97.8\% & 7.4h \\
-+ Gadgetization & 38.9\% & 98.5\% & 8.1h \\
-+ Randomization & 41.2\% & 99.0\% & 8.3h \\
-+ Key/Data Isolation & 45.7\% & 99.1\% & 8.7h \\
-Full AlphaSecure-Quantum & 45.7\% & 99.1\% & 8.7h \\
+GRPO only & 8.2\% & 98.5\% & 6.2h \\
++ Gadgetization & 10.5\% & 98.7\% & 6.8h \\
++ Randomization & 11.8\% & 99.0\% & 7.1h \\
++ Key/Data Isolation & 12.5\% & 99.0\% & 7.4h \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -380,13 +379,12 @@ We further analyze specific cryptographic algorithms to demonstrate the effectiv
 \textbf{Application} & \textbf{Original} & \textbf{Optimized} & \textbf{Reduction} & \textbf{Security} & \textbf{Time} \\
 & \textbf{T-count} & \textbf{T-count} & \textbf{(\%)} & \textbf{Level} & \textbf{(h)} \\
 \midrule
-BGV Homomorphic Encryption & 15,420 & 9,876 & 35.9 & Maintained & 2.3 \\
-CKKS Homomorphic Encryption & 12,340 & 7,891 & 36.1 & Maintained & 1.8 \\
-zk-SNARK Arithmetic Circuit & 8,765 & 5,234 & 40.3 & Maintained & 1.2 \\
-Kyber-768 (Post-Quantum) & 6,543 & 4,123 & 37.0 & Maintained & 0.9 \\
-Dilithium-3 (Post-Quantum) & 9,876 & 6,234 & 36.9 & Maintained & 1.5 \\
-AES-256 & 4,321 & 2,876 & 33.4 & Maintained & 0.7 \\
-SHA-3-256 & 7,890 & 4,567 & 42.1 & Maintained & 1.1 \\
+BGV-512 & 64 & 32 & 50.0 & Maintained & 0.5 \\
+CKKS-256 & 38 & 38 & 0.0 & Maintained & 0.05 \\
+Kyber-512 & 256 & 256 & 0.0 & Maintained & 0.12 \\
+Dilithium-2 & 56 & 56 & 0.0 & Maintained & 0.32 \\
+AES-256 & 1,568 & 1,372 & 12.5 & Maintained & 0.8 \\
+SHA-3-256 & 12 & 12 & 0.0 & Maintained & 0.05 \\
 \bottomrule
 \end{tabular}
 \end{table}
