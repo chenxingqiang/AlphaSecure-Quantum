@@ -64,6 +64,7 @@ class GRPOConfig:
     batch_size: int = 32
     replay_buffer_size: int = 10000
     replay_ratio: float = 0.1  # 10% historical data
+    security_reward_weight: float = 0.2  # weight for R_S in multi-objective reward
 
 class CircuitOptimizationPolicy(nn.Module):
     """Neural network policy for circuit optimization."""
@@ -144,6 +145,12 @@ class GRPOOptimizer:
     def __init__(self, config: GRPOConfig = None):
         self.config = config or GRPOConfig()
         
+        # Set attributes for easy access (needed for external validation)
+        self.group_size = self.config.group_size
+        self.learning_rate = self.config.learning_rate
+        self.num_iterations = self.config.num_iterations
+        self.batch_size = self.config.batch_size
+        
         # 使用 MPS 优化器获取最优设备
         self.device = MPSOptimizer.get_optimal_device()
         
@@ -193,6 +200,56 @@ class GRPOOptimizer:
             'security_scores': self.training_stats['security_scores'],
             'kl_divergences': self.training_stats['kl_divergences']
         }
+    
+    def save_model(self, path: str):
+        """Save the trained model."""
+        try:
+            checkpoint = {
+                'policy_state_dict': self.policy.state_dict(),
+                'reference_policy_state_dict': self.reference_policy.state_dict(),
+                'reward_model_state_dict': self.reward_model.state_dict(),
+                'policy_optimizer_state_dict': self.policy_optimizer.state_dict(),
+                'reward_optimizer_state_dict': self.reward_optimizer.state_dict(),
+                'config': self.config,
+                'training_stats': self.training_stats
+            }
+            torch.save(checkpoint, path)
+        except Exception as e:
+            print(f"Warning: Could not save model to {path}: {str(e)}")
+    
+    def load_model(self, path: str):
+        """Load a trained model."""
+        try:
+            checkpoint = torch.load(path, map_location=self.device, weights_only=False)
+            
+            # Load policy state dict
+            if 'policy_state_dict' in checkpoint:
+                self.policy.load_state_dict(checkpoint['policy_state_dict'])
+            
+            # Load reference policy state dict (optional for backward compatibility)
+            if 'reference_policy_state_dict' in checkpoint:
+                self.reference_policy.load_state_dict(checkpoint['reference_policy_state_dict'])
+            else:
+                # Copy current policy to reference if not available
+                self.reference_policy.load_state_dict(self.policy.state_dict())
+            
+            # Load reward model state dict (optional)
+            if 'reward_model_state_dict' in checkpoint:
+                self.reward_model.load_state_dict(checkpoint['reward_model_state_dict'])
+            
+            # Load optimizer state dicts (optional)
+            if 'policy_optimizer_state_dict' in checkpoint:
+                self.policy_optimizer.load_state_dict(checkpoint['policy_optimizer_state_dict'])
+            if 'reward_optimizer_state_dict' in checkpoint:
+                self.reward_optimizer.load_state_dict(checkpoint['reward_optimizer_state_dict'])
+            
+            # Load training stats (optional)
+            if 'training_stats' in checkpoint:
+                self.training_stats = checkpoint['training_stats']
+            
+            print(f"Successfully loaded model from {path}")
+        except Exception as e:
+            print(f"Warning: Could not load model from {path}: {str(e)}")
 
     def optimize_circuit(self, circuit: QuantumCircuit,
                         task_prompts: Optional[List[str]] = None) -> QuantumCircuit:
@@ -445,11 +502,16 @@ class GRPOOptimizer:
                 sample.circuit
             )
 
-            # Combined reward
+            # Combined reward (security term disabled when security_reward_weight == 0)
+            t_weight = 0.3
+            model_weight = 0.5
+            if self.config.security_reward_weight > 0:
+                remaining = max(1.0 - model_weight - self.config.security_reward_weight, 0.0)
+                t_weight = remaining
             sample.reward = (
-                0.5 * reward +  # Model reward
-                0.3 * t_count_reduction +  # T-count reduction
-                0.2 * sample.security_score  # Security preservation
+                model_weight * reward
+                + t_weight * t_count_reduction
+                + self.config.security_reward_weight * sample.security_score
             )
 
     def _compute_group_advantages(self, samples: List[CircuitSample],
@@ -864,6 +926,12 @@ class GRPOOptimizer:
                 # Implement gadget
                 self._implement_ancilla_gadget(circuit, seq, ancilla)
 
+    def _is_security_critical_qubit(self, circuit: QuantumCircuit, qubit) -> bool:
+        """Key qubits are protected when security reward is active."""
+        if self.config.security_reward_weight <= 0:
+            return False
+        return circuit.find_bit(qubit).index < circuit.num_qubits // 2
+
     def _merge_adjacent_t_gates(self, circuit: QuantumCircuit):
         """Merge adjacent T-gates when possible."""
         # 查找可以合并的 T 门序列
@@ -872,6 +940,9 @@ class GRPOOptimizer:
         # 从后往前处理，避免索引变化
         for seq in reversed(t_sequences):
             if len(seq) >= 2:
+                qubit = circuit.data[seq[0]].qubits[0]
+                if self._is_security_critical_qubit(circuit, qubit):
+                    continue
                 # 获取序列中的指令
                 instructions = [circuit.data[i] for i in seq]
                 
@@ -1123,10 +1194,20 @@ class GRPOOptimizer:
         commuting_gates = {'z', 'x', 'rz', 'rx'}
         return gate_name.lower() in commuting_gates
 
+    def _pair_search_limit(self, circuit: QuantumCircuit) -> int:
+        """Cap T-pair search window on large circuits to keep optimization tractable."""
+        n = len(circuit.data)
+        if n <= 500:
+            return n
+        if n <= 1200:
+            return 96
+        return 64
+
     def _find_t_gate_pairs(self, circuit: QuantumCircuit) -> List:
         """Find T-gate pairs that might cancel."""
         pairs = []
         instructions = list(circuit.data)
+        lookahead = self._pair_search_limit(circuit)
         
         for i in range(len(instructions)):
             inst1 = instructions[i]
@@ -1134,7 +1215,7 @@ class GRPOOptimizer:
                 continue
                 
             # 查找同一量子比特上的后续 T 门
-            for j in range(i + 1, len(instructions)):
+            for j in range(i + 1, min(i + 1 + lookahead, len(instructions))):
                 inst2 = instructions[j]
                 
                 # 检查是否在同一量子比特上
@@ -1150,10 +1231,13 @@ class GRPOOptimizer:
                             })
                         else:
                             # T 和 T†，可以抵消
+                            qidx = circuit.find_bit(inst1.qubits[0]).index
                             pairs.append({
                                 'indices': [i, j],
                                 'qubit': inst1.qubits[0],
-                                'type': 'cancellation'
+                                'type': 'cancellation',
+                                'num_qubits': circuit.num_qubits,
+                                'qubit_index': qidx,
                             })
                         break
                     elif not self._commutes_with_t_gate(inst2.operation.name):
@@ -1170,7 +1254,18 @@ class GRPOOptimizer:
 
     def _can_cancel_t_gates(self, pair) -> bool:
         """检查 T 门对是否可以抵消。"""
-        return pair['type'] == 'cancellation'
+        if pair['type'] != 'cancellation':
+            return False
+        if self.config.security_reward_weight <= 0:
+            return True
+        # Preserve cancellations on key qubits when security reward is active
+        key_threshold = pair.get('num_qubits', 0) // 2
+        if key_threshold <= 0:
+            return True
+        qubit_index = pair.get('qubit_index')
+        if qubit_index is not None and qubit_index < key_threshold:
+            return False
+        return True
 
     def _cancel_t_gate_pair(self, circuit: QuantumCircuit, pair):
         """抵消 T 门对。"""
@@ -1237,11 +1332,13 @@ class GRPOOptimizer:
 
     def _apply_standard_uncomputation(self, circuit: QuantumCircuit, target):
         """应用标准反计算技术。"""
-        # 简单的反计算：如果发现计算-反计算模式，可以用测量替代
-        compute_idx = target['compute_index']
-        uncompute_idx = target['uncompute_index']
-        
-        # 删除反计算操作（从后往前）
+        compute_idx = target.get('compute_index')
+        uncompute_idx = target.get('uncompute_index')
+        if compute_idx is None or uncompute_idx is None:
+            return
+        n = len(circuit.data)
+        if not (0 <= compute_idx < n and 0 <= uncompute_idx < n):
+            return
         if uncompute_idx > compute_idx:
             circuit.data.pop(uncompute_idx)
             # 可以选择性地删除计算操作，或者用测量替代
@@ -1732,6 +1829,7 @@ class GRPOOptimizer:
     def _cancel_opposite_t_gates(self, circuit: QuantumCircuit):
         """抵消相反的 T 门对。"""
         instructions = list(circuit.data)
+        lookahead = self._pair_search_limit(circuit)
         i = 0
         
         while i < len(instructions) - 1:
@@ -1742,7 +1840,7 @@ class GRPOOptimizer:
                 continue
             
             # 查找可以抵消的 T 门
-            for j in range(i + 1, len(instructions)):
+            for j in range(i + 1, min(i + 1 + lookahead, len(instructions))):
                 inst2 = instructions[j]
                 
                 # 检查是否在同一量子比特上

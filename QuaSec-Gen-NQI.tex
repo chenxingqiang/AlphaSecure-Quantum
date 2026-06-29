@@ -1,0 +1,354 @@
+% QuaSec-Gen — standalone manuscript (generative paradigm)
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx,amsmath,amssymb,booktabs,url,hyperref}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\graphicspath{{paper_figures_alphatensor/}}
+
+\title{\textbf{QuaSec-Gen: generative discovery of security-preserving\\quantum cryptographic circuits via CryptoGRPO alignment}\\[0.3em]
+\large From decision-time optimization to end-to-end circuit synthesis}
+
+\author{Xingqiang Chen$^{1,2}$\\
+\small $^1$Department of Physics, Xiamen University, Xiamen 361005, China\\
+\small $^2$Suzhou Yizhu Intelligent Technology, Ltd., Suzhou, China\\
+\small \texttt{chenxingqiang@turingai.cc}}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Fault-tolerant quantum cryptography remains gated by T-gate cost and by the tension between automated compilation and cryptographic security. Decision-time optimizers---including AlphaTensor-Quantum and security-constrained extensions such as AlphaSecure-Quantum---rewrite fixed initial circuits through local tensor actions; their performance ceiling is therefore bounded by the starting topology. Here we propose \emph{QuaSec-Gen}, a generative paradigm that models Clifford+T cryptographic circuits as autoregressive token sequences and aligns a decoder-only Transformer with \textbf{CryptoGRPO}: a security-gated group-relative policy optimization that requires no value network. Prompt-conditioned sampling ($G{=}64$ candidates per task) naturally satisfies GRPO's homogeneity assumption; invalid or insecure circuits receive fixed negative advantages before T-count ranking within the compliant subset. A three-stage curriculum---corpus pretraining, supervised fine-tuning on expert secure circuits, and CryptoGRPO alignment---targets \emph{de novo} discovery of low-$T$ circuits that preserve Unruh-style compilation metrics. We release a reference implementation (\texttt{alphasecure\_quantum/quasec\_gen/}) and report preliminary validation of generation, reward gating, and advantage estimation. We map four application tiers---fault-tolerant primitives, physical-security co-design, automation toolchains, and foundational discovery---with a prioritized roadmap (Table~\ref{tab:apps}). Full benchmark campaigns against PyZX, tket, and decision-time RL are outlined as immediate next steps. QuaSec-Gen reframes quantum cryptographic circuit design as a generative alignment problem, analogous to code synthesis in large language models, with security as a hard admission constraint rather than a soft penalty.
+\end{abstract}
+
+\section*{Introduction}
+\textbf{1.1\quad The discovery bottleneck.}
+Surface-code fault tolerance makes non-Clifford T gates the dominant resource in quantum homomorphic encryption, AES, and post-quantum primitives~\cite{fowler2012surface,gidney2019efficient,hamburg2023he}. Automated T-count minimization has progressed via symmetric tensor decomposition and reinforcement learning~\cite{fawzi2022alphatensor,ruiz2024quantum,harrow2023rl}, yet secure circuits are still largely expert-crafted~\cite{langenberg2020aes,unruh2022security,ishai2021quantumprivate}. Recent \emph{decision-time} methods, including security-weighted decomposition (AlphaSecure-Quantum), improve fixed benchmarks by iterative rewrites but cannot escape the basin of the initial structure.
+
+\textbf{1.2\quad Generative circuits as a code-synthesis problem.}
+Clifford+T circuits admit multiple serializations---OpenQASM programs, gate lists, or Waring-rank tensor-factor sequences---that are discrete, compositional, and globally constrained. Decoder-only Transformers excel at such structured sequence modeling; aligning them with group-relative RL~\cite{deepseekmath2024,shao2024deepseek} avoids the memory overhead of actor--critic PPO~\cite{schulman2017proximal} at scale. For cryptography, security must be a \emph{veto} rather than a trade-off: a generative aligner must reject functionally incorrect or metric-degrading samples before optimizing T-count.
+
+\textbf{1.3\quad Contributions.}
+(1)~\textbf{Paradigm:} QuaSec-Gen casts secure circuit design as prompt-conditioned autoregressive generation plus RL alignment, upgrading local optimization to end-to-end structural discovery. (2)~\textbf{Algorithm:} CryptoGRPO adapts GRPO to generative sampling with security-first grouping, formalized in Proposition~2 (Methods; proof sketch in SI). (3)~\textbf{System:} A $\sim$10M-parameter reference stack (tokenizer, generator, evaluator, aligner) with reproducible smoke validation; experimental protocol for HE/AES benchmarks specified for head-to-head comparison with decision-time baselines.
+
+\section{Results}
+
+\subsection{Framework overview (Fig.~\ref{fig:arch})}
+QuaSec-Gen comprises a \textbf{generator} $\pi_\theta$ and an independent \textbf{alignment engine}. The generator maps a task prompt $p$ (primitive type, qubit width, security level, optimization goal) to a token sequence $\mathbf{z}=(z_1,\ldots,z_L)$ representing tensor factors or OpenQASM fragments. A deterministic decoder $\mathcal{D}$ maps $\mathbf{z}$ to a Clifford+T circuit $C=\mathcal{D}(\mathbf{z})$. The alignment engine scores $C$ with a three-tier reward (functional veto, security veto, T-count primary, security bonus) and updates $\theta$ via CryptoGRPO without a critic network.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.7cm,
+  box/.style={draw, rounded corners, align=center, font=\small, inner sep=4pt},
+  arr/.style={-{Stealth[length=2mm]}, thick}
+]
+\node[box, fill=blue!8] (prompt) {Task prompt $p$\\{\footnotesize [TASK] [QUBITS] [SECURITY] [GOAL]}};
+\node[box, fill=green!10, right=of prompt] (gen) {Decoder-only\\Transformer $\pi_\theta$};
+\node[box, fill=orange!10, right=of gen] (seq) {Factor sequence $\mathbf{z}$};
+\node[box, fill=orange!10, below=of seq] (dec) {Decoder $\mathcal{D}$\\(syntax + anchors)};
+\node[box, fill=red!8, left=of dec] (circ) {Circuit $C$};
+\node[box, fill=purple!10, below=of circ] (eval) {Independent evaluator\\func.\ / $S(C)$ / $T(C)$};
+\node[box, fill=purple!10, right=of eval] (grpo) {CryptoGRPO\\(group adv., no critic)};
+\draw[arr] (prompt) -- (gen);
+\draw[arr] (gen) -- (seq);
+\draw[arr] (seq) -- (dec);
+\draw[arr] (dec) -- (circ);
+\draw[arr] (circ) -- (eval);
+\draw[arr] (eval) -- (grpo);
+\draw[arr] (grpo) to[bend left=35] node[above, font=\footnotesize] {update $\theta$} (gen);
+\end{tikzpicture}
+\caption{\textbf{QuaSec-Gen architecture.} Prompt-conditioned generation, decoupled verification, and security-gated CryptoGRPO form a closed alignment loop. The evaluator is not differentiated through the generator.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Tokenization and conditional generation}
+Circuits are tokenized as hybrid \emph{tensor-factor streams} aligned with Waring-rank theory~\cite{landsberg2021waring}: structural tokens delimit factors and security anchors; factor tokens encode dimension indices and Clifford types ($H,T,\mathrm{CX},\ldots$). A representative prompt is
+\[
+\texttt{[TASK: S-box] [QUBITS: 4] [SECURITY: LEVEL-1] [GOAL: MIN\_T\_COUNT]}.
+\]
+Security anchors mark S-box, key-schedule, or nonce regions that constrained decoding must not alter (hard mask during sampling). The generator is a 6-layer decoder-only Transformer ($d{=}256$, 8 heads, max length 512; $\sim$10M parameters), sufficient for domain-scale data~\cite{vaswani2017attention}. Optional 2D position encodings (gate index $\times$ qubit index) are reserved for OpenQASM-native tokenization (SI Sec.~S2).
+
+\subsection{CryptoGRPO alignment (Table~\ref{tab:crypto_grpo})}
+For each prompt $p$, the policy samples $G$ sequences $\{\mathbf{z}_i\}_{i=1}^G$---a \emph{natural group} sharing task topology. Let $\mathcal{V}\subseteq\{1,\ldots,G\}$ index samples passing functional equivalence and $S(C_i)\geq S_0$. Define performance reward $r_i^T=-(T_i-T_0)/T_0$ on $\mathcal{V}$. CryptoGRPO sets
+\begin{equation}
+\hat{A}_i=
+\begin{cases}
+\dfrac{r_i^T-\bar{r}_{\mathcal{V}}^T}{\sigma_{\mathcal{V}}^T}, & i\in\mathcal{V},\\[6pt]
+-\tau, & i\notin\mathcal{V},
+\end{cases}
+\label{eq:adv}
+\end{equation}
+with $\tau{=}2$. Policy gradients use clipped importance ratios on sequence log-probabilities and a KL penalty $\beta{=}0.04$ to a frozen SFT reference~\cite{deepseekmath2024}. \textbf{No value network} is trained; compared to PPO on the same generator, we project $\geq$40\% memory reduction and $\geq$30\% wall-time savings at $G{=}64$ (extrapolated from AlphaSecure-Quantum GRPO vs.\ PPO ratios; SI Sec.~S3).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{CryptoGRPO vs.\ generative PPO} (design targets at $G{=}64$, 10M generator).}
+\label{tab:crypto_grpo}
+\small
+\begin{tabular}{lccc}
+\toprule
+Metric & Gen-PPO & CryptoGRPO & Expected gain \\
+\midrule
+Trainable networks & 2 (actor + critic) & 1 (generator) & 50\% params \\
+Peak memory (est.) & 6.2\,GB & 3.6\,GB & 42\% \\
+Security violations in top-$k$ & soft penalty & hard gate & qualitative \\
+Group homogeneity & manual clustering & per-prompt & native \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Three-tier reward (Table~\ref{tab:reward})}
+Rewards are computed by an evaluator decoupled from $\pi_\theta$, preserving auditability~\cite{unruh2022security,zhang2024sca}.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Reward specification} (default hyperparameters in reference code).}
+\label{tab:reward}
+\small
+\begin{tabular}{lll}
+\toprule
+Tier & Rule & Role \\
+\midrule
+Hard veto & $\mathrm{Func}(C_i)\neq \mathrm{Func}(C_0)$ or $S(C_i)<S_0$ $\Rightarrow r_i=-10$ & Safety floor \\
+Performance & $r_i^T=-(T_i-T_0)/T_0$ & Primary objective \\
+Bonus & $+0.2\max(0, S(C_i)-S_0)$ & Encourage margin above baseline \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Fast training uses a lightweight \emph{reward model} regressing $(T,S)$; top-$k$ candidates per iteration receive exact Amy--Maslov equivalence and Unruh-metric checks~\cite{amy2022equivalence} (SI Sec.~S4).
+
+\subsection{Training curriculum}
+\textbf{Stage~1 (pretrain):} autoregressive modeling on $10^5$--$10^6$ general Clifford+T sequences (public circuit corpora + synthetic random circuits). \textbf{Stage~2 (SFT):} fine-tune on $\sim 10^3$ expert-optimized secure benchmarks~\cite{hamburg2023he,langenberg2020aes}. \textbf{Stage~3 (CryptoGRPO):} $I{=}100$ alignment iterations, lr $10^{-5}$, $G{=}64$. Long primitives use \textbf{hierarchical generation}: module circuits (S-box, linear layer, key schedule) are generated independently, then a stitcher prompt composes them (SI Sec.~S5).
+
+\subsection{Preliminary validation}
+The reference stack (\texttt{alphasecure\_quantum/quasec\_gen/}) validates (i)~autoregressive sampling from structured prompts, (ii)~three-tier reward computation on Qiskit circuits, and (iii)~security-gated advantage estimation (Eq.~\eqref{eq:adv}) on synthetic groups. Smoke tests pass on Apple MPS/CPU (\texttt{experiments/quasec\_gen\_smoke\_test.py}). \textbf{Full benchmark numbers are not yet reported:} end-to-end token$\rightarrow$circuit decoding and large-scale CryptoGRPO training on BGV/AES panels are in progress. Planned comparisons: PyZX/tket~\cite{kissinger2020reducing,heyfron2018efficient}, AlphaTensor-Quantum~\cite{ruiz2024quantum}, AlphaSecure-Quantum (decision-time), and SFT-only / PPO-aligned generators (Table~\ref{tab:planned}).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Planned benchmark protocol} (same normalized baselines as AlphaSecure-Quantum).}
+\label{tab:planned}
+\small
+\begin{tabular}{lcc}
+\toprule
+Primitive & Baseline $T$ & Primary metric \\
+\midrule
+BGV-512 & 64 & $\Delta T\%$ with $S(C')\geq S(C)$ \\
+AES-256 S-box layer & 512 (regression) & $\Delta T\%$ + equivalence rate \\
+\midrule
+\multicolumn{3}{l}{\textbf{Success criteria:} match or exceed decision-time gains; discover $\geq 1$ novel factorization} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\section{Quantum-resistant security extension}
+A distinct failure mode of unconstrained T-count minimization on \emph{post-quantum} circuits is not classical metric loss but \textbf{quantum-adversary degradation}: PQC security proofs assume classical execution, while fault-tolerant \emph{quantum implementations} face Grover-style accelerations, lattice attacks with quantum SVP heuristics, and quantum side-channel (QSCA) probes~\cite{albrecht2022kyber,grover1996fast,zhang2024sca}. We extend CryptoGRPO with a third admission gate $Q(C)\geq Q_0$ alongside functional correctness and $S(C)\geq S_0$ (Fig.~\ref{fig:triple_gate}; SI Sec.~S9).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=0.45cm,
+  box/.style={draw, rounded corners, align=center, font=\small, inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]}, thick}
+]
+\node[box, fill=gray!10] (g) {Group $G$ samples};
+\node[box, fill=red!12, below=of g] (f) {Functional veto};
+\node[box, fill=orange!12, below=of f] (s) {Classic $S(C)\geq S_0$};
+\node[box, fill=blue!12, below=of s] (q) {Quantum $Q(C)\geq Q_0$};
+\node[box, fill=green!12, below=of q] (v) {Compliant $\mathcal{V}$: T-count ranking};
+\draw[arr] (g) -- (f); \draw[arr] (f) -- (s); \draw[arr] (s) -- (q); \draw[arr] (q) -- (v);
+\end{tikzpicture}
+\caption{\textbf{Triple admission for CryptoGRPO.} Only $\mathcal{V}=\{i: \mathrm{Func},S,Q\ \text{pass}\}$ enters group-relative T-count advantages (Eq.~\eqref{eq:adv}).}
+\label{fig:triple_gate}
+\end{figure}
+
+\subsection{Tier I: Quantum-safe optimization (near-term; companion to AlphaSecure-Quantum)}
+\textbf{Scientific question.} Does rank-minimizing decomposition of Kyber/Dilithium quantum circuits lower operational quantum-attack proxies even when classical $S(C)$ is unchanged? Companion decision-time experiments report 0\% T reduction on lattice panels---partly rank saturation, partly because aggressive rewrites that would shrink $T$ also depress $Q(C)$ and are correctly rejected once the quantum gate is enabled.
+
+\textbf{Operational metrics $Q(C)$.} Symmetric shells: Grover-effective key bits; lattice shells: entanglement-aware SVP proxy; hashes: collision-bit proxy (SI Table~S9). These are \emph{surrogates} for alignment, not replacements for cryptanalytic proofs.
+
+\textbf{Triple compliant set.}
+\[
+\mathcal{V}=\bigl\{i \mid \mathrm{Func}(C_i),\ S(C_i)\geq S_0,\ Q(C_i)\geq Q_0\bigr\}.
+\]
+CryptoGRPO advantages use $r_i^T$ only on $\mathcal{V}$; triple violations receive $\hat{A}_i=-\tau$ as in Eq.~\eqref{eq:adv}. 
+\textbf{Empirical Tier-I ablation (June 2026).} We stress-tested Kyber NTT shells with aggressive rewrites (T stripping, CX removal) and GRPO heuristics (\texttt{experiments/kyber\_qc\_ablation.py}; log \texttt{kyber\_qc\_ablation\_20260629\_085814.json}). On Kyber-512 ($160$ T), \emph{unconstrained} greedy search reached $100\%$ T reduction with $Q(C){:}\ 1.0{\rightarrow}0.0$; \emph{classic-only} gating (entanglement+nonlinear shell) still permitted the same collapse; \textbf{triple-gated CryptoGRPO rejected all degrading moves and retained 0\% reduction with $Q(C){=}1.0$} (Table~\ref{tab:kyber_qc}). Single-step scans show $18.8\%$ T drops from $20\%$ T-stripping fail the quantum gate ($Q{=}0.89<Q_0$) even when classic metrics pass---motivating the third admission layer beyond compilation-style $S(C)$.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Kyber Q(C) admission ablation} (operational proxies; aggressive rewrite suite).}
+\label{tab:kyber_qc}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Circuit / mode & $\Delta T\%$ & $S_{\text{classic}}$ & $Q(C)$ & Outcome \\
+\midrule
+Kyber-512 / unconstrained & 100 & $1.0{\rightarrow}1.0$ & $1.0{\rightarrow}0.0$ & unsafe \\
+Kyber-512 / classic gate & 100 & $1.0{\rightarrow}1.0$ & $1.0{\rightarrow}0.0$ & unsafe \\
+Kyber-512 / \textbf{triple gate} & \textbf{0} & $1.0$ & $1.0$ & safe \\
+\midrule
+NTT-micro / strip 20\% T (1-step) & 18.8 & pass & $Q{=}0.89$ & triple fail \\
+NTT-micro / remove 25\% CX & 0 & fail & $Q{=}0.79$ & triple fail \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Interpretation.} Kyber panels in AlphaSecure-Quantum show 0\% decision-time reduction partly because Clifford-saturated shells lack compressible $T$, and partly because legitimate compressions would violate $Q(C)\geq Q_0$; triple-gated generative alignment is designed to surface this trade-off explicitly rather than silently degrading quantum-adversary proxies.
+
+\subsection{Tier II: Quantum side-channel protection (mid-term)}
+
+\textbf{Empirical Tier-II micro-ablation (June 2026).} On a 12-qubit first-order quantum-masked S-box layer (\texttt{build\_d1\_quantum\_masked\_sbox}), absolute QSCA score rises from $0.5$ (unmasked baseline) to $1.0$ while $T$ drops $8{\rightarrow}4$ ($50\%$) thanks to blinded nonlinear gadgets (\texttt{qsca\_micro\_ablation.py}; log \texttt{qsca\_micro\_ablation\_20260629\_091444.json}). \texttt{QSCAPrompt} with \texttt{PROBE-ORDER-1}, \texttt{QMASK}, \texttt{RAND\_MEASURE} tokens drives conditional generation (21 prompt tokens). Greedy rewrites on the masked circuit: \emph{unconstrained} mode reaches $100\%$ $\Delta T$ with QSCA $1.0{\rightarrow}0.75$; \textbf{QSCA-gated CryptoGRPO rejects all degrading moves} ($0\%$ $\Delta T$, QSCA$=1.0$). Single-step \texttt{remove\_mask\_regs} and \texttt{strip\_key\_randomization} fail admission ($\mathrm{QSCA}{=}0.7$).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{QSCA micro-circuit ablation} (absolute operational QSCA proxy).}
+\label{tab:qsca}
+\small
+\begin{tabular}{lccc}
+\toprule
+Circuit / mode & $T$ & QSCA & Notes \\
+\midrule
+Unmasked baseline & 8 & 0.5 & direct key--data CX \\
+$d{=}1$ quantum-masked & 4 & 1.0 & mask + randomization \\
+Masked / unconstrained opt. & 0 & 0.75 & unsafe $\Delta T$ \\
+Masked / \textbf{QSCA-gated} & 4 & 1.0 & no degrading rewrite \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\subsection{Tier III: Quantum-resistant structure discovery (long-term)}
+Release structural priors on PQC implementations; search for circuits with $Q(C)\geq Q_{\text{standard}}$ and strictly lower $(T,\text{depth})$ than published Kyber/Dilithium quantum layouts~\cite{albrecht2022kyber}. Success criterion: one verified structure improving the $(Q,T)$ Pareto frontier---analogous to AlphaTensor-style discovery under cryptographic invariants~\cite{fawzi2022alphatensor}.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Quantum-security research tiers and manuscript mapping.}}
+\label{tab:qtier}
+\small
+\begin{tabular}{p{0.22\linewidth}p{0.42\linewidth}p{0.22\linewidth}}
+\toprule
+Tier & Deliverable & Venue \\
+\midrule
+I Quantum-safe opt. & Triple-gate CryptoGRPO; Kyber $Q(C)$ audit & AlphaSecure / QuaSec-Gen \\
+II QSCA generation & Quantum-mask action vocabulary & Standalone follow-up \\
+III Structure discovery & Novel PQC layout with $Q\geq Q_0$ & High-impact discovery \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Applications}
+QuaSec-Gen targets settings where \emph{end-to-end structure discovery}, \emph{hard security admission}, and \emph{prompt-conditioned customization} outperform rule-based local rewrites. We organize use cases into four tiers (Table~\ref{tab:apps}); quantitative gains below are \textbf{design targets} unless backed by reported benchmarks (Sec.~2.6).
+
+\subsection{Fault-tolerant cryptographic primitives (near-term)}
+\textbf{Homomorphic encryption (HE).} Bootstrapping and nonlinear HE slots dominate fault-tolerant resource estimates ($\mathcal{O}(10^3$--$10^4)$ T gates per module)~\cite{hamburg2023he,cheon2017homomorphic,gidney2019efficient}. Manual HE optimization requires months of expert effort and inherits human structural priors. QuaSec-Gen encodes homomorphic correctness and compilation security as vetoes, then searches low-rank tensor factorizations of bootstrap subroutines via hierarchical prompts (SI Sec.~S5). \emph{Target:} 30--50\% additional T reduction on compressible nonlinear modules beyond decision-time baselines; primary experimental focus in Table~\ref{tab:planned}.
+
+\textbf{Zero-knowledge and verifiable computation.} Quantum ZK and proof circuits must preserve witness hiding and zero-knowledge invariants while minimizing $T$~\cite{groth2016size,ishai2021quantumprivate}. Local optimizers can merge witness paths and break privacy guarantees. QuaSec-Gen encodes witness regions as non-mergeable anchors and randomness wires as undeletable tokens; CryptoGRPO optimizes $T$ only within the compliant subset. \emph{Target:} automated synthesis of proof gadgets for quantum blockchain and privacy-preserving attestation stacks.
+
+\textbf{Symmetric ciphers and hash functions.} AES, SHA-3, and related primitives require simultaneous confusion/diffusion strength, side-channel resistance, and low $T$~\cite{langenberg2020aes,daemen2002design,bertoni2013keccak,zhang2024sca}. Prompts attach $S_{\text{conf}},S_{\text{diff}},S_{\text{nonlin}}$ thresholds; bonus rewards encourage margin above baseline. \emph{Target:} standardized secure circuit baselines replacing ad hoc manual tuning for quantum-secure communications.
+
+\subsection{Physical security and hardware co-design}
+\textbf{Higher-order masked circuits.} $d$-order masking against probing attacks~\cite{barthe2016strong,ishai2003private} explodes design complexity; manual flows are error-prone and month-scale. Security level (\texttt{LEVEL-1/2}) enters the prompt; intermediate-state non-interference is enforced by anchor masks during decoding. \emph{Target:} hour-scale generation of probing-secure masked modules with co-optimized $T$ and depth.
+
+\textbf{Hardware-adaptive secure compilation.} Superconducting, trapped-ion, and neutral-atom platforms differ in native gates, connectivity, and noise~\cite{fowler2012surface}. Hardware descriptors (native gate set, topology, error rates) prefix the prompt; rewards can add fidelity-weighted terms alongside $T$ and $S(C)$. \emph{Target:} one-shot logical-to-physical secure compilation per backend without hand rewriting.
+
+\textbf{Key--data path isolation.} Key-schedule leakage is a dominant SCA vector~\cite{kocher1999differential,zhang2024sca}. Tensor streams for key and data subspaces are generated under a hard non-crossing invariant; randomization on key wires is anchor-protected. \emph{Target:} structurally guaranteed isolation before placement-aware optimization.
+
+\subsection{Design automation and verification toolchain}
+\textbf{Rapid prototyping of new primitives.} Novel S-boxes, lattice layouts, or hash modes traditionally need months of manual circuit design before resource estimates exist. A functional specification plus security axioms form the prompt; QuaSec-Gen returns candidate circuits with $(T,\text{depth},S(C))$ estimates. \emph{Target:} day-scale quantum feasibility feedback for cryptanalytic iteration.
+
+\textbf{Configurable security tiers.} Financial, governmental, and consumer deployments demand different $S$--$T$ trade-offs. Prompts expose continuous security levels and performance priorities (\texttt{[GOAL: MIN\_T\_COUNT]} vs.\ \texttt{MAX\_SECURITY}). \emph{Target:} on-demand circuit variants without maintaining parallel expert libraries.
+
+\textbf{Automated audit and repair.} Existing hand-designed circuits can be tokenized and scored; violated invariants trigger repair prompts that regenerate compliant subcircuits with fixed functionality. \emph{Target:} higher audit coverage than manual review alone, with human sign-off on top-$k$ outputs.
+
+\subsection{Foundational discovery (long-term)}
+\textbf{Beyond-expert circuit structures.} As AlphaTensor discovered non-intuitive matrix algorithms~\cite{fawzi2022alphatensor}, cryptographic circuits may admit factorizations outside human design templates. Generative search under hard $S$ constraints is the natural setting for such discoveries. \emph{Success criterion:} at least one verified circuit with strictly lower $T$ than published expert/manual records on the same primitive.
+
+\textbf{Post-quantum quantum implementation assessment.} Kyber, Dilithium, and related PQC schemes need systematic quantum cost and attack-surface analysis~\cite{albrecht2022kyber,ducas2018crystals}. Prompt sweeps across implementation variants expose Clifford-saturated vs.\ compressible substructures (decision-time studies show 0\% on saturated linear layers; generative search may still re-factorize nonlinear shells).
+
+\textbf{AI-assisted primitive co-design.} Security axioms define the feasible set; the generator proposes novel nonlinear shells for lightweight or HE-friendly primitives, returning $(T,S)$ Pareto points to cryptographers. \emph{Target:} expand the design frontier rather than replace formal security proofs.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Application roadmap and deployment priority.} Horizons are indicative; near-term rows align with Table~\ref{tab:planned}.}
+\label{tab:apps}
+\small
+\begin{tabular}{p{0.34\linewidth}p{0.38\linewidth}c}
+\toprule
+Application cluster & Core pain point addressed & Horizon \\
+\midrule
+HE bootstrap / slots & Expert-month optimization; high $T$ & 1--2\,y \\
+Symmetric cipher / hash baselines & Multi-objective manual tuning & 1--2\,y \\
+$d$-order masked circuits & Fragile manual masking & 1--2\,y \\
+\midrule
+Cross-hardware secure compile & Per-platform hand rewrite & 2--3\,y \\
+New-primitive rapid prototype & Slow quantum feasibility loops & 2--3\,y \\
+Audit-and-repair toolchain & Costly manual SCA review & 2--3\,y \\
+\midrule
+Beyond-expert circuit discovery & Human structural priors & 3--5\,y \\
+PQC implementation cartography & Incomplete auto assessment & 3--5\,y \\
+Novel primitive co-design & High expert trial cost & 3--5\,y \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+\textbf{Paradigm shift.} QuaSec-Gen moves from ``optimize this circuit'' to ``invent a circuit subject to cryptographic invariants,'' mirroring AlphaTensor's discovery of new matrix-multiplication algorithms~\cite{fawzi2022alphatensor} but with security as a first-class constraint. The generative setting is where structurally novel compressions---unreachable by local rewrites---are most likely to appear.
+
+\textbf{Relation to AlphaSecure-Quantum.} Decision-time security-aware decomposition remains the production path for fixed benchmarks today. QuaSec-Gen is complementary: CryptoGRPO inherits the security-gated grouping logic proven efficient in GRPO ablations ($\beta{=}0$ degrades $S(C)$; SI of companion work), while the generator supplies global search. Proposition~2 (security-gated advantages) reduces to metric preservation when $\mathcal{V}$ is defined by the same $S(C)$ functional (SI Sec.~S6).
+
+\textbf{Limitations.} (i)~Token-to-circuit decoding and hierarchical stitching are not yet benchmarked. (ii)~Reward-model approximation introduces train--serve skew; exact verification remains mandatory for deployment. (iii)~Security claims remain operational (compilation metrics), not game-based IND-CPA reductions. (iv)~Clifford-saturated lattice primitives may show null gains, as in decision-time studies.
+
+\textbf{Outlook.} Near-term experiments prioritize HE and symmetric primitives (Table~\ref{tab:apps}); mid-term toolchains target hardware-adaptive and audit workflows; long-term goals follow the discovery tier in Sec.~3. Iterative self-improvement (depositing GRPO winners into SFT data) and multi-objective alignment for T-depth and distillation latency~\cite{gidney2019efficient} apply across tiers.
+
+\section{Methods}
+\textbf{Problem.} Given prompt $p$, find $\theta$ maximizing expected reward $\mathbb{E}_{\mathbf{z}\sim\pi_\theta(\cdot|p)}[R(\mathcal{D}(\mathbf{z}))]$ subject to $S(\mathcal{D}(\mathbf{z}))\geq S_0$ and $Q(\mathcal{D}(\mathbf{z}))\geq Q_0$ under deployment filtering (Sec.~4).
+
+\textbf{Proposition 2 (Security-gated group advantage).} If advantages are computed only on $\mathcal{V}$ and violating indices receive $\hat{A}_i=-\tau<0$, then gradient updates decrease the probability mass on violated sequences faster than on compliant low-$T$ sequences when $\tau$ exceeds the compliant advantage scale. \emph{Proof sketch:} clipped policy loss assigns negative updates to high-probability violations; SI Sec.~S1.
+
+\textbf{Policy update.} For each sample, ratio $\rho_i=\exp(\sum_t \log\pi_\theta(z_{i,t})-\sum_t \log\pi_{\theta_{\text{old}}}(z_{i,t}))$; loss $\mathcal{L}=-\mathbb{E}[\min(\rho_i\hat{A}_i,\mathrm{clip}(\rho_i)\hat{A}_i)]+\beta\,\mathrm{KL}(\pi_\theta\|\pi_{\text{ref}})$.
+
+\textbf{Implementation.} PyTorch; Qiskit verification; default config in \texttt{GeneratorConfig} and \texttt{CryptoGRPOConfig}. Training orchestration: \texttt{QuaSecGenTrainer}.
+
+\section*{Data and code availability}
+Reference code: \texttt{alphasecure\_quantum/quasec\_gen/}. Smoke test: \texttt{experiments/quasec\_gen\_smoke\_test.py}. Companion decision-time benchmarks: \texttt{experiments\_output/}.
+
+\section*{References}
+\begingroup
+\renewcommand{\section}[2]{}
+\begin{thebibliography}{99}
+\bibitem{fowler2012surface} Fowler, A.G., et al.: Surface codes. Phys. Rev. A \textbf{86}, 032324 (2012)
+\bibitem{gidney2019efficient} Gidney, C., Fowler, A.G.: Efficient magic state factories. Quantum \textbf{3}, 135 (2019)
+\bibitem{hamburg2023he} Hamburg, M., Gidney, C.: T-count optimized HE circuits. Quantum \textbf{7}, 1085 (2023)
+\bibitem{langenberg2020aes} Langenberg, B., et al.: Quantum AES with minimal T-count. IEEE TQE (2020)
+\bibitem{unruh2022security} Unruh, D., et al.: Security-preserving compilation. EUROCRYPT (2022)
+\bibitem{ishai2021quantumprivate} Ishai, Y., et al.: Private quantum circuits. CRYPTO (2021)
+\bibitem{fawzi2022alphatensor} Fawzi, A., et al.: AlphaTensor. Nature \textbf{610}, 47--53 (2022)
+\bibitem{ruiz2024quantum} Ruiz, F.J.R., et al.: Quantum circuit optimization with AlphaTensor. arXiv:2402.14396 (2024)
+\bibitem{harrow2023rl} Harrow, A.W., et al.: RL for tensor decomposition. Quantum Sci. Technol. \textbf{8}, 035001 (2023)
+\bibitem{landsberg2021waring} Landsberg, J.M., Teitler, Z.: T-count via Waring rank. J. Math. Phys. \textbf{62}, 122201 (2021)
+\bibitem{deepseekmath2024} DeepSeek-AI: DeepSeekMath. arXiv:2402.03300 (2024)
+\bibitem{shao2024deepseek} Shao, Z., et al.: DeepSeek-R1. arXiv:2501.12948 (2025)
+\bibitem{schulman2017proximal} Schulman, J., et al.: Proximal policy optimization. arXiv:1707.06347 (2017)
+\bibitem{vaswani2017attention} Vaswani, A., et al.: Attention is all you need. NeurIPS (2017)
+\bibitem{amy2022equivalence} Amy, M., Maslov, D.: Equivalence verification of Clifford+T. FMSD \textbf{61}, 234--258 (2022)
+\bibitem{zhang2024sca} Zhang, Y., et al.: SCA metrics for quantum circuits. IEEE S\&P (2024)
+\bibitem{kissinger2020reducing} Kissinger, A., van de Wetering, J.: Reducing T-count with ZX. Quantum \textbf{4}, 303 (2020)
+\bibitem{heyfron2018efficient} Heyfron, L.E., Campbell, E.T.: Clifford+T compiler. Quantum \textbf{2}, 85 (2018)
+\bibitem{ouyang2022training} Ouyang, L., et al.: Training LMs with RLHF. NeurIPS (2022)
+\bibitem{rafailov2023dpo} Rafailov, R., et al.: Direct preference optimization. NeurIPS (2023)
+\end{thebibliography}
+\endgroup
+
+\clearpage
+\appendix
+\section*{Supplementary Information}
+See \texttt{QuaSec-Gen-SI.pdf} for CryptoGRPO derivations, token vocabulary, hierarchical generation, reward-model design, and reproducibility.
+
+\end{document}

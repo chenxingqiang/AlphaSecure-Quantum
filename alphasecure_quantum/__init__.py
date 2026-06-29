@@ -24,24 +24,28 @@ from . import cryptographic_circuits
 from . import security_preserving_optimization
 from . import experiments
 from . import visualization
-from . import tensor_decomposition_optimizer
-from . import real_optimization
-from . import gadgetization
-from . import auto_discovery
-from . import multi_objective_optimization
-from . import hardware_adaptation
 from . import grpo_optimization
 
-__all__ = [
-    "cryptographic_circuits",
-    "security_preserving_optimization", 
-    "experiments",
-    "visualization",
+_OPTIONAL = [
     "tensor_decomposition_optimizer",
     "real_optimization",
     "gadgetization",
     "auto_discovery",
     "multi_objective_optimization",
     "hardware_adaptation",
-    "grpo_optimization"
-] 
+]
+__all__ = [
+    "cryptographic_circuits",
+    "security_preserving_optimization",
+    "experiments",
+    "visualization",
+    "grpo_optimization",
+]
+for _name in _OPTIONAL:
+    try:
+        _mod = __import__(f"{__name__}.{_name}", fromlist=[_name])
+        globals()[_name] = _mod
+        __all__.append(_name)
+    except ImportError:
+        pass
+ 

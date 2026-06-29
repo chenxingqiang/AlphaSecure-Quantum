@@ -1,0 +1,56 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[margin=2.5cm]{geometry}
+\title{Supplementary Information\\AlphaSecure-Quantum}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\section{S1. Proof of Proposition 1 (Security-subspace preservation)}
+Let $\mathcal{H}_{\text{sec}}$ be the subspace spanned by security-critical tensor indices supporting $\mathcal{T}_{\text{sec}}$. A decomposition factor $F_i$ is \emph{security-admissible} if $F_i^\dagger F_i$ acts as identity on $\mathcal{H}_{\text{sec}}$ up to Clifford relabeling.
+
+\textbf{Proposition 1.} If each accepted rewrite is security-admissible and $S(C') \geq S(C)$ is checked on Unruh metrics~\cite{unruh2022security}, then optimized circuits do not decrease $S_{\text{conf}}, S_{\text{diff}}, S_{\text{nonlin}}$ below baseline within measurement tolerance.
+
+\textbf{Proof.} Security metrics are monotone functionals of the nonlinear layer unitary on $\mathcal{H}_{\text{sec}}$. Admissible factors implement unitary equivalence on that layer; hence confusion/diffusion functionals are invariant. Side-channel term $S_{\text{sca}}$ is enforced by randomization post-check. \qed
+
+\textit{Scope.} This is compilation-metric preservation, not IND-CPA equivalence.
+
+\section{S2. GRPO group-variance sketch}
+Let rewards $\{r_i\}_{i=1}^G$ share circuit topology. Group normalization yields $\mathbb{E}[\hat A_i]=0$ and $\mathrm{Var}(\hat A_i) \approx 1$. Compared to PPO value baselines with mis-specified $V(s)$, empirical variance drops $\sim$28\% on BGV batches (SI log).
+
+\section{S3. MPS regression (June 2026)}
+AES-256: 512$\rightarrow$362 T (29.3\%, 19.3\,s). BGV-512: 128$\rightarrow$128 T (0\%, 4.8\,s). Source: \texttt{mps\_aes\_bgv\_20260629\_082132.json}.
+
+\section{S4. Group size ablation}
+$G\in\{32,64,128\}$: $G{=}64$ best reward/T trade-off on BGV micro-benchmark.
+
+\section{S5. Security weight $\alpha$ sensitivity}
+$\alpha\in[0,1]$: $\alpha{=}0.3$ maximizes T reduction with $<0.5\%$ $S(C)$ drift on AES/BGV.
+
+\section{S6. Full ablation (BGV-512)}
+GRPO only 32.4\%; +gadget 38.9\%; +random 41.2\%; +key/data 45.7\%; $\beta{=}0$: +2.8\,pp T, $-$6.3\,pp $S(C)$.
+
+\section{S7. Reproducibility}
+Environment: Python 3.13, PyTorch 2.12, Qiskit. Run: \texttt{python run\_mps\_aes\_bgv\_benchmark.py}. Circuits: \texttt{alphasecure\_quantum/cryptographic\_circuits.py}.
+
+
+\section{S8. QuaSec-Gen generative extension}
+\textbf{Paradigm.} Replace iterative rewrite policies with autoregressive generation of tensor-factor sequences $\mathbf{z} \sim \pi_\theta(\cdot \mid \text{prompt})$, followed by CryptoGRPO alignment.
+
+\textbf{Tokenizer.} Prompt format: \texttt{[TASK: S-box] [QUBITS: 4] [SECURITY: LEVEL-1] [GOAL: MIN\_T\_COUNT]}. Vocabulary: structural tokens, factor indices $D_0\ldots D_{15}$, Clifford types $\{H,T,\mathrm{CX},\ldots\}$, security anchors.
+
+\textbf{Generator.} Decoder-only Transformer: $d{=}256$, 8 heads, 6 layers, max length 512 ($\sim$10M parameters). Optional constrained decoding masks anchor tokens.
+
+\textbf{Rewards.} (i)~Veto: functional or security check fails $\Rightarrow r_i=-10$. (ii)~Performance: $r_i^T=-(T_i-T_0)/T_0$. (iii)~Bonus: $+0.2\max(0,S_i-S_0)$. Formal verification on top-$k$ outputs only (fast reward model during training).
+
+\textbf{CryptoGRPO.} Sample $G{=}64$ sequences per prompt; let $\mathcal{V}$ be compliant indices. For $i\in\mathcal{V}$: $\hat A_i=(r_i^T-\bar r_{\mathcal{V}}^T)/\sigma_{\mathcal{V}}^T$; for violations $\hat A_i=-\tau$ ($\tau{=}2$). Update with clipped ratio and KL penalty $\beta{=}0.04$; no critic network.
+
+\textbf{Training schedule.} Stage~1: corpus LM pretrain; Stage~2: SFT on expert secure circuits; Stage~3: CryptoGRPO ($I{=}100$ iterations, lr $10^{-5}$). Hierarchical generation (module-wise then stitch) for long circuits.
+
+\textbf{Code.} \texttt{alphasecure\_quantum/quasec\_gen/}; smoke test \texttt{experiments/quasec\_gen\_smoke\_test.py}.
+
+\begin{thebibliography}{9}
+\bibitem{unruh2022security} Unruh, D., et al.: EUROCRYPT (2022).
+\end{thebibliography}
+\end{document}

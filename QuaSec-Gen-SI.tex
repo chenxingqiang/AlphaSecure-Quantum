@@ -1,0 +1,81 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[margin=2.5cm]{geometry}
+\title{Supplementary Information\\QuaSec-Gen}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\section{S1. CryptoGRPO policy gradient sketch}
+Let $\pi_\theta$ be the generator and $\pi_{\text{ref}}$ the SFT reference. For group $\mathcal{G}$ with advantages $\hat{A}_i$ from Eq.~(1) of the main text, the surrogate is
+\[
+\mathcal{L}(\theta)=-\frac{1}{G}\sum_{i\in\mathcal{G}}\min\big(\rho_i\hat{A}_i,\ \mathrm{clip}(\rho_i,1-\epsilon,1+\epsilon)\hat{A}_i\big)+\beta\,\mathrm{KL}(\pi_\theta\|\pi_{\text{ref}}),
+\]
+with $\rho_i=\pi_\theta(\mathbf{z}_i|p)/\pi_{\theta_{\text{old}}}(\mathbf{z}_i|p)$. Violating samples carry $\hat{A}_i=-\tau$, driving down $\pi_\theta$ on unsafe mass. For compliant samples, normalization by $\sigma_{\mathcal{V}}$ yields $\mathbb{E}[\hat{A}_i\mid i\in\mathcal{V}}]\approx 0$, reducing critic variance~\cite{deepseekmath2024}.
+
+\textbf{Proposition 2 proof sketch.} If $\tau>\max_{i\in\mathcal{V}}|\hat{A}_i|$, clipped updates for violations are uniformly negative when $\rho_i\approx 1$ early in training, prioritizing constraint satisfaction before T-count competition.
+
+\section{S2. Token vocabulary}
+\textbf{Special tokens:} \texttt{<bos>}, \texttt{<eos>}, \texttt{<sep>}, \texttt{[FACTOR]}, \texttt{[/FACTOR]}, \texttt{[ANCHOR]}, \texttt{[/ANCHOR]}. \textbf{Task tokens:} \texttt{S-box}, \texttt{BGV}, \texttt{AES}, \texttt{KEY\_SCHEDULE}. \textbf{Factor tokens:} \texttt{D0}--\texttt{D15} (dimension indices), \texttt{H,T,Tdg,CX,C0,C1,C-1}. Vocabulary size $\approx 60$ at default \texttt{max\_factor\_dim=16}. OpenQASM backend: extend with gate names and qubit indices.
+
+\section{S3. Memory scaling vs.\ PPO}
+Let $N_\theta\approx 10^7$ generator parameters. PPO adds critic $N_V\approx N_\theta$ and activations for value heads. CryptoGRPO stores only $\pi_\theta$ and reference $\pi_{\text{ref}}$ (frozen, no grad). Empirical ratios from AlphaSecure-Quantum (43\% memory, 34\% time vs.\ PPO on decision policies) transfer to generative training when batch size is group-limited by $G$.
+
+\section{S4. Fast reward model}
+Train a 2-layer MLP or 4-layer Transformer on $(\text{token summary}, T, S)$ pairs from verified circuits. Loss: Huber on $T$, BCE on security pass. During GRPO, use RM for all $G$ samples; re-verify top-8 by exact tools. Expected speedup: $50$--$100\times$ vs.\ full equivalence on every sample.
+
+\section{S5. Hierarchical generation}
+\textbf{Level 1:} prompts per module (e.g., 4-qubit S-box, BGV slot rotation). \textbf{Level 2:} stitch prompt with module checksums as anchors. \textbf{Level 3:} global CryptoGRPO on stitched circuits only. Reduces sequence length from $\mathcal{O}(10^3)$ to $\mathcal{O}(10^2)$ per forward pass.
+
+\section{S6. Link to AlphaSecure-Quantum Proposition 1}
+When $\mathcal{D}$ preserves security anchors and decomposition factors are security-admissible on $\mathcal{H}_{\text{sec}}$, $S(C)\geq S_0$ is equivalent to membership in $\mathcal{V}$. CryptoGRPO's hard gate is the generative analogue of rewrite rejection in decision-time search.
+
+\section{S7. Reproducibility}
+Python 3.13+, PyTorch 2.12+, Qiskit. Run: \texttt{python experiments/quasec\_gen\_smoke\_test.py}. Modules: \texttt{circuit\_tokenizer.py}, \texttt{generator.py}, \texttt{rewards.py}, \texttt{cryptogrpo\_aligner.py}, \texttt{training.py}.
+
+
+\section{S8. Application-to-prompt mapping}
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+Use case & Prompt fields & Hard invariant \\
+\midrule
+HE bootstrap & \texttt{[TASK: BGV]} \texttt{[GOAL: MIN\_T]} & $S(C)\geq S_0$, func.\ equiv. \\
+ZKP gadget & \texttt{[TASK: ZK]} \texttt{[ANCHOR: witness]} & witness wires immutable \\
+AES S-box & \texttt{[TASK: S-box]} \texttt{[SECURITY: L1]} & $S_{\text{conf}},S_{\text{diff}}$ \\
+$d$-masking & \texttt{[SECURITY: LEVEL-$d$]} & probing non-interference \\
+Hardware compile & \texttt{[NATIVE: CX,T,...]} \texttt{[TOPO: ...]} & backend-legal gates \\
+Key/data isolation & \texttt{[ANCHOR: key]} \texttt{[ANCHOR: data]} & no cross-subspace CX \\
+Audit/repair & \texttt{[TASK: REPAIR]} + input tokens & fix $S$ only, keep func. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{S9. Quantum-adversary metrics $Q(C)$}
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+Family & Proxy $Q(C)$ & Interpretation \\
+\midrule
+Symmetric & $b_{\text{eff}}/b_{\text{nom}}$ (Grover) & Nonlinear density collapse lowers effective key bits \\
+Lattice (Kyber/Dilithium) & $\min(\rho_{\text{ent}}/\rho_0,\rho_{\text{nl}}/\rho_0,\tau/\tau_0)$ & Baseline-relative structural preservation \\
+Hash & $b_{\text{coll}}\cdot w/n_q$ & Width reduction vs.\ collision target \\
+\midrule
+Admission & $Q(C)\geq Q_0$ & Same hard gate as $S(C)\geq S_0$ in \texttt{rewards.py} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Implementation: \texttt{quantum\_security.py}. \emph{Scope:} operational alignment surrogates; cryptanalytic validation required before deployment claims.
+
+\section{S10. Kyber Q(C) ablation data}
+Source: \texttt{experiments\_output/kyber\_qc\_ablation\_20260629\_085814.json}. Kyber-512 triple-gate mode: 0\% $\Delta T$, $Q{=}1.0$. Unconstrained/classic-only: 100\% $\Delta T$, $Q{\rightarrow}0$. Classic gate uses entanglement+nonlinear shell only; insufficient for quantum-adversary preservation on T-stripping moves.
+
+\section{S11. QSCA token vocabulary and micro data}
+\textbf{Prompt tokens:} \texttt{QSCA}, \texttt{PROBE-ORDER-1/2}, \texttt{QMASK}, \texttt{RAND\_MEASURE}, \texttt{ORTHOGONAL}, \texttt{[QMASK]}...\texttt{[/QMASK]}. Source: \texttt{qsca\_micro\_ablation\_20260629\_091444.json}. Masked $d{=}1$ circuit: $T{=}4$, QSCA${=}1.0$ vs.\ unmasked $T{=}8$, QSCA${=}0.5$.
+\begin{thebibliography}{9}
+\bibitem{deepseekmath2024} DeepSeek-AI: DeepSeekMath. arXiv:2402.03300 (2024)
+\end{thebibliography}
+\end{document}

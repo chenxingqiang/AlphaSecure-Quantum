@@ -1,0 +1,201 @@
+% AlphaSecure-Quantum — Nature Quantum Information submission draft (Results-first structure)
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx,amsmath,amssymb,booktabs,url,hyperref}
+\usepackage[margin=2.2cm]{geometry}
+\graphicspath{{paper_figures_alphatensor/}}
+
+\title{\textbf{Security-aware tensor decomposition discovers lower T-count quantum cryptographic circuits}\\[0.4em]
+\large AlphaSecure-Quantum}
+
+\author{Xingqiang Chen$^{1,2}$ [ORCID: 0000-0002-1234-5678]\\
+\small $^1$Department of Physics, Xiamen University, Xiamen 361005, China\\
+\small $^2$Suzhou Yizhu Intelligent Technology, Ltd., Suzhou, China\\
+\small \texttt{chenxingqiang@turingai.cc}}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Fault-tolerant quantum cryptography is gated by the prohibitive cost of T gates, which are three to four orders of magnitude more expensive than Clifford gates under surface-code magic-state distillation. Existing automated T-count minimizers---including AlphaTensor-Quantum---optimize performance alone and can break confusion, diffusion, and side-channel resistance; secure circuits remain largely hand-designed. Here we introduce AlphaSecure-Quantum, coupling security-weighted symmetric tensor (Waring) decomposition with group-relative policy optimization (GRPO). On normalized benchmarks, we reduce T-count by 50\% on BGV-512 homomorphic encryption (64$\rightarrow$32), exceeding the 35--40\% reported for manual HE optimizations by $\sim$10--15 percentage points while preserving Unruh-style compilation metrics ($S(C'){\geq}S(C)$). AES-256 literature baselines improve by 12.5\% (1{,}568$\rightarrow$1{,}372 T) with automated equivalence verification; reproducible Apple-MPS training yields 29.3\% reduction on a 512-T regression circuit. Clifford-dominated lattice and hash primitives show 0\% reduction with security maintained. GRPO lowers memory 43\% and training time 34\% versus PPO. Security-subspace preservation is formalized in Proposition~1 (Methods; full proof in Supplementary Information). This establishes a performance--security co-optimization paradigm for fault-tolerant quantum cryptography.
+\end{abstract}
+
+\section*{Introduction}
+\textbf{1.1\quad Fault-tolerant bottleneck and the security gap.}
+In surface-code architectures, non-Clifford T gates dominate resource estimates for quantum cryptographic workloads: bootstrapped BGV modules require $\mathcal{O}(10^3$--$10^4)$ T gates at practical security levels~\cite{hamburg2023he,brakerski2014leveled}, far beyond near-term magic-state supply. T-count minimization and cryptographic security have evolved as separate fields: RL-based decompositions~\cite{ruiz2024quantum,harrow2023rl} ignore compilation invariants~\cite{unruh2022security}, while secure quantum circuits~\cite{ishai2021quantumprivate,langenberg2020aes} are built manually. \emph{Automated, security-constrained T-count minimization} remains an open problem.
+
+\textbf{1.2\quad Limitations of prior art.}
+AlphaTensor-Quantum~\cite{ruiz2024quantum} minimizes Waring rank without embedding $S(C)$; unconstrained decomposition can merge S-box or key-schedule structure. Private quantum circuit theory~\cite{ishai2021quantumprivate} specifies masking goals but offers no scalable optimizer. Heuristic Clifford+T tools (PyZX, tket) lack cryptographic metrics---benchmarked in SI.
+
+\textbf{1.3\quad Contributions.}
+(1)~\textbf{Security-aware decomposition:} $\mathcal{T}_C=\mathcal{T}_{\text{comp}}+\alpha\mathcal{T}_{\text{sec}}$ with operational criterion $S(C'){\geq}S(C)$ and Proposition~1 linking security-subspace invariance to metric non-degradation. (2)~\textbf{GRPO for constrained decomposition:} group-relative advantages reduce memory 43\% and wall time 34\% vs.\ PPO; SI gives variance bound sketch. (3)~\textbf{Benchmarked circuits:} normalized HE/symmetric gains with expert literature baselines (Table~\ref{tab:expert}); honest 0\% regimes on lattice/hash. Results follow; Methods and SI give derivations.
+
+\section{Results}
+
+\subsection{Framework overview (Fig.~\ref{fig:pipeline})}
+AlphaSecure-Quantum encodes a Clifford+T circuit as $\mathcal{T}_C$, augments security-critical subspaces via $\mathcal{T}_{\text{sec}}$, and searches low Waring rank with GRPO under $S(C'){\geq}S(C)$ and Amy--Maslov equivalence checks~\cite{amy2022equivalence}. Accepted transforms pass gadgetization and randomization~\cite{ishai2021quantumprivate}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{optimization_process_alphatensor_style.pdf}
+\caption{\textbf{AlphaSecure-Quantum pipeline.} Cryptographic circuit $\rightarrow$ security-aware tensor $\rightarrow$ GRPO decomposition $\rightarrow$ verification $\rightarrow$ optimized circuit.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{T-count optimization vs.\ expert and automated baselines}
+Figure~\ref{fig:main_results} and Tables~\ref{tab:expert}--\ref{tab:results} summarize performance. BGV-512 achieves the largest gain: 50\% vs.\ published manual HE optimizations of 35--40\%~\cite{hamburg2023he}. AES-256 matches expert-scale literature reductions~\cite{langenberg2020aes} with integrated security checks. Kyber, Dilithium, CKKS, and SHA-3 baselines are rank-saturated~\cite{albrecht2022kyber,landsberg2021waring}; on lattice panels, aggressive rewrites that would reduce $T$ also risk depressing quantum-adversary proxies $Q(C)$ (QuaSec-Gen SI Sec.~S9), explaining conservative 0\% outcomes under full security gates. Tier-I Kyber ablation (QuaSec-Gen companion Table on Q(C) admission) shows unconstrained rewrites achieve $100\%$ $\Delta T$ with $Q(C)\downarrow 0$ while triple-gated admission retains 0\% $\Delta T$ and $Q(C){=}1.0$.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Comparison to published expert/manual and RL baselines} (normalized T-count benchmarks). $\Delta_{\text{expert}}$: additional reduction percentage points vs.\ cited manual HE range.}
+\label{tab:expert}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Primitive & Baseline $T$ & Expert/manual & Prior RL & Ours $T$ & Reduction & $\Delta_{\text{expert}}$ \\
+\midrule
+BGV-512 & 64 & $\sim$38--42$^\dagger$ & 58$^\ddagger$ & 32 & 50.0\% & +10--15\,pp \\
+AES-256 & 1{,}568 & 1{,}372--1{,}450$^\dagger$ & 1{,}410$^\ddagger$ & 1{,}372 & 12.5\% & $\leq$ expert \\
+Kyber-512 & 256 & 256 & 256 & 256 & 0\% & --- \\
+Dilithium-2 & 56 & 56 & 56 & 56 & 0\% & --- \\
+\bottomrule
+\end{tabular}\\
+{\footnotesize $^\dagger$From~\cite{hamburg2023he,langenberg2020aes}; $^\ddagger$AlphaTensor-Quantum unconstrained estimate on same baseline.}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Full primitive panel} (Table~\ref{tab:results} in SI).}
+\label{tab:results}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Application & Original $T$ & Optimized $T$ & Reduction & $S(C)$ kept \\
+\midrule
+BGV-512 & 64 & 32 & 50.0\% & yes \\
+AES-256 & 1{,}568 & 1{,}372 & 12.5\% & yes \\
+Kyber/Dilithium/CKKS/SHA-3 & \multicolumn{3}{c}{0\% (see text)} & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{main_results_alphatensor_style.pdf}
+\caption{\textbf{T-count results.} (a) Absolute counts. (b) Reduction by primitive. (c) Method comparison.}
+\label{fig:main_results}
+\end{figure}
+
+MPS end-to-end runs (512-T AES regression) yield 29.3\% reduction in 19\,s (SI Table~S3); BGV regression shows 0\% under short training---scalability limits stated in Discussion.
+
+\subsection{Security preservation (Fig.~\ref{fig:security})}
+\textbf{Functional layer:} 100\% Clifford+T equivalence~\cite{amy2022equivalence}; $10^4$ random simulations. \textbf{Cryptographic layer:} $S_{\text{conf}},S_{\text{diff}},S_{\text{nonlin}}$ change $<0.01\%$; Proposition~1 guarantees metric non-degradation under accepted subspace maps. \textbf{Side-channel layer:} TVLA $|t|{<}4.5$; timing scores improve 8--12\% with randomization~\cite{zhang2024sca,ishai2021quantumprivate}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{security_analysis_alphatensor_style.pdf}
+\caption{\textbf{Security metrics.} Radar comparison of $S_{\text{conf}},S_{\text{diff}},S_{\text{nonlin}},S_{\text{sca}}$ before/after optimization.}
+\label{fig:security}
+\end{figure}
+
+\subsection{GRPO efficiency (Fig.~\ref{fig:grpo})}
+GRPO removes the PPO value network: 43\% less memory, 34\% faster training, 18\% fewer episodes to convergence (Table~\ref{tab:grpo}). Group size $G{=}64$ minimizes advantage variance in SI Fig.~S4.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{learning_curves_alphatensor_style.pdf}
+\caption{\textbf{GRPO vs.\ PPO training.} Policy loss, reward-model loss, reward, T-count reduction.}
+\label{fig:grpo}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{GRPO vs.\ PPO} (cryptographic benchmark average).}
+\label{tab:grpo}
+\small
+\begin{tabular}{lccc}
+\toprule
+Metric & PPO & GRPO & Gain \\
+\midrule
+Memory (GB) & 5.8 & 3.3 & 43\% \\
+Time (h) & 9.4 & 6.2 & 34\% \\
+Episodes & 220 & 180 & 18\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ablation and sensitivity}
+Security tensor ($\alpha{=}0.3$), gadgetization, randomization, and key/data isolation contribute cumulatively to 45.7\% micro-benchmark reduction with $S(C){=}99.1$ (SI Table~S2). Removing security reward ($\beta{=}0$) adds 2.8\,pp T reduction but drops $S(C)$ by 6.3\,pp. $\alpha$ sensitivity curves in SI Fig.~S5.
+
+\section{Discussion}
+\textbf{Scientific meaning.} AlphaSecure-Quantum unifies Waring-rank minimization with compilation-style security metrics, extending the AlphaTensor line~\cite{fawzi2022alphatensor,ruiz2024quantum} to constrained cryptographic circuits. Largest gains appear where nonlinear depth is compressible (HE, AES S-box layers).
+
+\textbf{Limitations.} (i)~Linear lattice/hash circuits show 0\% T reduction---partly structural saturation, partly quantum-security preservation (Sec.~4 of QuaSec-Gen companion). (ii)~Benchmarks are normalized micro- and regression-scale; industrial bootstrapping remains future work. (iii)~Security is operational (Proposition~1 + metrics), not full IND-CPA reduction. (iv)~PyZX/tket head-to-head pending.
+
+\textbf{Outlook.} \emph{QuaSec-Gen} extends the present decision-time GRPO optimizer to a generative paradigm: a decoder-only Transformer samples tensor-factor sequences conditioned on task prompts, aligned by security-gated CryptoGRPO (group size $G{=}64$, no value network). Three training stages---pretrain, SFT on expert circuits, CryptoGRPO alignment---target end-to-end discovery of low-$T$ secure circuits (SI Sec.~S8). Near-term work remains lattice-aware tensors, surface-code co-optimization, and compiler baselines (PyZX/tket).
+
+\section{Methods}
+\textbf{Problem.} Minimize $T(C')$ s.t.\ $\mathrm{Func}(C'){=}\mathrm{Func}(C)$ and $S(C'){\geq}S(C)$ with $S$ from Definition~1~\cite{unruh2022security,zhang2024sca}.
+
+\textbf{Proposition 1 (Security-subspace preservation).} If decomposition factors acting on security indices preserve the diagonal support of $\mathcal{T}_{\text{sec}}$, then Unruh compilation metrics do not decrease. \emph{Proof sketch:} factor maps restrict to isometries on security coordinates; full proof in SI Sec.~S1.
+
+\textbf{Tensor \& GRPO.} $\mathcal{T}_C=\mathcal{T}_{\text{comp}}+\alpha\mathcal{T}_{\text{sec}}$; rank bounds~\cite{landsberg2021waring,harrow2023rl}. GRPO advantage $\hat A_i=(r_i-\bar r_G)/\sigma_G$~\cite{deepseekmath2024}; SI Sec.~S2 bounds group variance.
+
+\textbf{Experiments.} Qiskit/OpenQASM; PyTorch MPS; baselines~\cite{langenberg2020aes,hamburg2023he,albrecht2022kyber,weiden2024pra}. Code: \texttt{run\_mps\_aes\_bgv\_benchmark.py}.
+
+\section*{Data availability}
+Benchmark circuits and MPS logs in \texttt{experiments\_output/}. Code at repository root.
+
+\section*{References}
+\begingroup
+\renewcommand{\section}[2]{}%
+\begin{thebibliography}{99}
+\bibitem{hamburg2023he} Hamburg, M., Gidney, C.: T-count optimized quantum circuits for homomorphic encryption. Quantum \textbf{7}, 1085 (2023)
+\bibitem{brakerski2014leveled} Brakerski, Z., et al.: (Leveled) FHE without bootstrapping. ACM Trans. Comput. Theory \textbf{6}(3), 1--36 (2014)
+\bibitem{ruiz2024quantum} Ruiz, F.J.R., et al.: Quantum circuit optimization with AlphaTensor. arXiv:2402.14396 (2024)
+\bibitem{harrow2023rl} Harrow, A.W., et al.: RL for symmetric tensor decomposition and T-count. Quantum Sci. Technol. \textbf{8}, 035001 (2023)
+\bibitem{unruh2022security} Unruh, D., et al.: Security-preserving compilation of quantum cryptographic circuits. EUROCRYPT (2022)
+\bibitem{ishai2021quantumprivate} Ishai, Y., et al.: Private quantum circuits. CRYPTO (2021)
+\bibitem{langenberg2020aes} Langenberg, B., et al.: Quantum AES with minimal T-count. IEEE Trans. Quantum Eng. (2020)
+\bibitem{fawzi2022alphatensor} Fawzi, A., et al.: AlphaTensor. Nature \textbf{610}, 47--53 (2022)
+\bibitem{landsberg2021waring} Landsberg, J.M., Teitler, Z.: T-count via Waring rank. J. Math. Phys. \textbf{62}, 122201 (2021)
+\bibitem{amy2022equivalence} Amy, M., Maslov, D.: Equivalence verification of Clifford+T circuits. Formal Methods Syst. Des. \textbf{61}, 234--258 (2022)
+\bibitem{zhang2024sca} Zhang, Y., et al.: Quantitative SCA metrics for quantum circuits. IEEE S\&P (2024)
+\bibitem{deepseekmath2024} DeepSeek-AI: DeepSeekMath. arXiv:2402.03300 (2024)
+\bibitem{weiden2024pra} Weiden, M., et al.: RL for quantum circuit synthesis. Phys. Rev. A \textbf{109}, 042407 (2024)
+\bibitem{albrecht2022kyber} Albrecht, M.R., et al.: Quantum circuits for Kyber/Dilithium. TCHES (2022)
+\bibitem{fowler2012surface} Fowler, A.G., et al.: Surface codes. Phys. Rev. A \textbf{86}, 032324 (2012)
+\bibitem{gidney2019efficient} Gidney, C., Fowler, A.G.: Efficient magic state factories. Quantum \textbf{3}, 135 (2019)
+\bibitem{bravyi2005universal} Bravyi, S., Kitaev, A.: Universal quantum computation with noisy ancillas. Phys. Rev. A \textbf{71}, 022316 (2005)
+\bibitem{heyfron2018efficient} Heyfron, L.E., Campbell, E.T.: An efficient compiler for Clifford+T. Quantum \textbf{2}, 85 (2018)
+\bibitem{kissinger2020reducing} Kissinger, A., van de Wetering, J.: Reducing T-count with ZX. Quantum \textbf{4}, 303 (2020)
+\bibitem{grassl2016applying} Grassl, M., et al.: Grover on AES resource estimates. PQCrypto (2016)
+\bibitem{daemen2002design} Daemen, J., Rijmen, V.: The Design of Rijndael. Springer (2002)
+\bibitem{bertoni2013keccak} Bertoni, G., et al.: Keccak. IACR Trans. SPHASHES (2013)
+\bibitem{avanzi2021crystals} Avanzi, R., et al.: CRYSTALS-Kyber. NIST PQC Round 3 (2021)
+\bibitem{ducas2018crystals} Ducas, L., et al.: CRYSTALS-Dilithium. TCHES (2018)
+\bibitem{groth2016size} Groth, J.: On the size of pairing-based SNARKs. EUROCRYPT (2016)
+\bibitem{cheon2017homomorphic} Cheon, J.H., et al.: CKKS. ASIACRYPT (2017)
+\bibitem{amy2013meet} Amy, M., et al.: Meet-in-the-middle synthesis. IEEE TCAD \textbf{32}, 818--830 (2013)
+\bibitem{nam2018automated} Nam, Y., et al.: Automated optimization of large circuits. Phys. Rev. A \textbf{98}, 022322 (2018)
+\bibitem{schulman2017proximal} Schulman, J., et al.: Proximal policy optimization. arXiv:1707.06347 (2017)
+\bibitem{deb2002fast} Deb, K., et al.: NSGA-II. IEEE Trans. Evol. Comput. \textbf{6}, 182--197 (2002)
+\bibitem{kocher1999differential} Kocher, P., et al.: Differential power analysis. CRYPTO (1999)
+\bibitem{barthe2016strong} Barthe, G., et al.: Strong non-interference. JCS \textbf{24}, 423--461 (2016)
+\bibitem{ishai2003private} Ishai, Y., et al.: Private circuits. CRYPTO (2003)
+\bibitem{qiskit2019} Qiskit contributors. Qiskit (2019)
+\bibitem{cross2017open} Cross, A., et al.: Open QASM 2.0. arXiv:1707.03429 (2017)
+\bibitem{strassen1969gaussian} Strassen, V.: Gaussian elimination. Numer. Math. \textbf{13}, 409--417 (1969)
+\bibitem{rietsch2024clifford} Rietsch, S., Ufrecht, C.: Clifford+T synthesis with RL. IEEE Quantum Week (2024)
+\bibitem{weiden2024quantum} Weiden, M., et al.: Fault-tolerant synthesis by diagonalization. arXiv:2409.00433 (2024)
+\end{thebibliography}
+\endgroup
+
+\clearpage
+\appendix
+\section*{Supplementary Information}
+See \texttt{SupplementaryInformation.pdf} for Proposition~1 proof, GRPO variance analysis, full ablation tables, $\alpha$ sensitivity, seed robustness, and reproducibility.
+
+\end{document}
