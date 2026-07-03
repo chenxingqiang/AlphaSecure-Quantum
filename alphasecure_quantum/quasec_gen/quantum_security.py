@@ -54,6 +54,26 @@ class QuantumSecurityEvaluator:
 
         return rel(c_ent, b_ent), rel(c_nl, b_nl), rel(c_t, b_t)
 
+
+    def classic_symmetric_proxy(
+        self,
+        baseline_circuit: QuantumCircuit,
+        candidate: QuantumCircuit,
+        scale: float = 1.0,
+    ) -> float:
+        ent_f, nl_f, t_f = self._relative_factors(baseline_circuit, candidate)
+        return scale * min(1.0, 0.4 * ent_f + 0.35 * nl_f + 0.25 * t_f)
+
+    def symmetric_q_proxy(
+        self,
+        circuit: QuantumCircuit,
+        baseline_circuit: Optional[QuantumCircuit] = None,
+        scale: float = 1.0,
+    ) -> float:
+        base = baseline_circuit or circuit
+        ent_f, nl_f, t_f = self._relative_factors(base, circuit)
+        return scale * min(ent_f, nl_f, t_f)
+
     def classic_lattice_proxy(
         self,
         baseline_circuit: QuantumCircuit,

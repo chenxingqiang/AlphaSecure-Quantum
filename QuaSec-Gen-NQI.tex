@@ -199,6 +199,26 @@ NTT-micro / remove 25\% CX & 0 & fail & $Q{=}0.79$ & triple fail \\
 \end{tabular}
 \end{table}
 
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Cross-primitive triple-gate ablation} (July 2026; operational proxies).}
+\label{tab:triple_gate}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Primitive & Mode & $\Delta T\%$ & $Q(C)$ final & Safe? \\
+\midrule
+AES-nonlinear-micro & unconstrained & 100 & 0.0 & no \\
+AES-nonlinear-micro & triple & 0 & 1.0 & yes \\
+BGV-512 & unconstrained & 100 & 0.0 & no \\
+BGV-512 & triple & 0 & 1.0 & yes \\
+Kyber-512 & classic-only & 100 & 0.0 & no \\
+Kyber-512 & triple & 0 & 1.0 & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \textbf{Interpretation.} Kyber panels in AlphaSecure-Quantum show 0\% decision-time reduction partly because Clifford-saturated shells lack compressible $T$, and partly because legitimate compressions would violate $Q(C)\geq Q_0$; triple-gated generative alignment is designed to surface this trade-off explicitly rather than silently degrading quantum-adversary proxies.
 
 \subsection{Tier II: Quantum side-channel protection (mid-term)}
